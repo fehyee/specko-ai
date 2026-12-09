@@ -1,0 +1,12 @@
+{
+  "name": "@sic-ai/config",
+  "version": "0.0.0",
+  "private": true,
+  "files": ["typescript", "eslint"],
+  "exports": {
+    "./typescript/base": "./typescript/base.json",
+    "./typescript/nextjs": "./typescript/nextjs.json",
+    "./typescript/nestjs": "./typescript/nestjs.json",
+    "./typescript/react-library": "./typescript/react-library.json"
+  }
+}

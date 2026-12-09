@@ -1,0 +1,842 @@
+@import 'tailwindcss';
+@import '../../../../packages/ui/src/globals.css';
+@source '../../../../packages/ui/src';
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-sans), ui-sans-serif, sans-serif;
+  background-color: var(--sic-background);
+  color: var(--sic-foreground);
+}
+
+/* Brand arrow cursor — fine pointer / hover only (see SicCursor) */
+@media (pointer: fine) and (hover: hover) {
+  html.sic-cursor-on,
+  html.sic-cursor-on body {
+    cursor: url('/cursors/sic-arrow.svg') 1 1, default;
+  }
+
+  html.sic-cursor-on a,
+  html.sic-cursor-on button,
+  html.sic-cursor-on [role='button'],
+  html.sic-cursor-on .cursor-pointer,
+  html.sic-cursor-on summary,
+  html.sic-cursor-on label[for],
+  html.sic-cursor-on input[type='checkbox'],
+  html.sic-cursor-on input[type='radio'],
+  html.sic-cursor-on select {
+    cursor: url('/cursors/sic-arrow.svg') 1 1, pointer;
+  }
+
+  html.sic-cursor-on input,
+  html.sic-cursor-on textarea,
+  html.sic-cursor-on [contenteditable='true'] {
+    cursor: text;
+  }
+
+  html.sic-cursor-on .cursor-grab {
+    cursor: grab;
+  }
+
+  html.sic-cursor-on .cursor-grabbing,
+  html.sic-cursor-on .active\:cursor-grabbing:active {
+    cursor: grabbing;
+  }
+
+  html.sic-cursor-on .cursor-se-resize {
+    cursor: se-resize;
+  }
+
+  html.sic-cursor-on .cursor-col-resize {
+    cursor: col-resize;
+  }
+
+  html.sic-cursor-on .cursor-row-resize {
+    cursor: row-resize;
+  }
+
+  html.sic-cursor-on .cursor-ew-resize {
+    cursor: ew-resize;
+  }
+
+  html.sic-cursor-on .cursor-ns-resize {
+    cursor: ns-resize;
+  }
+}
+
+/* Graph Explorer — React Flow chrome (zoom / fit / lock / minimap) */
+.sic-graph-flow .react-flow,
+.sic-graph-flow .react-flow__pane,
+.sic-graph-flow .react-flow__renderer,
+.sic-graph-flow .react-flow__node,
+.sic-graph-flow .react-flow__edge,
+.sic-graph-flow .react-flow__handle {
+  cursor: url('/cursors/sic-arrow.svg') 1 1, default;
+}
+
+.sic-graph-flow .react-flow__controls {
+  overflow: hidden;
+  border: 1px solid var(--sic-border);
+  border-radius: 2px;
+  box-shadow: none;
+  background: var(--sic-surface);
+}
+
+.sic-graph-flow .react-flow__controls-button {
+  width: 18px;
+  height: 18px;
+  background: var(--sic-surface) !important;
+  border: none !important;
+  border-bottom: 1px solid var(--sic-border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.sic-graph-flow .react-flow__controls-button:last-child {
+  border-bottom: none !important;
+}
+
+.sic-graph-flow .react-flow__controls-button:hover {
+  background: var(--sic-surface-elevated) !important;
+}
+
+.sic-graph-flow .react-flow__controls-button:disabled {
+  opacity: 0.35;
+}
+
+.sic-graph-flow .react-flow__controls-button svg,
+.sic-graph-flow .react-flow__controls-button svg path {
+  fill: var(--sic-muted);
+}
+
+.sic-graph-flow .react-flow__controls-button:hover svg,
+.sic-graph-flow .react-flow__controls-button:hover svg path {
+  fill: var(--sic-primary);
+}
+
+.sic-graph-flow .react-flow__minimap {
+  overflow: hidden;
+  background: var(--sic-surface) !important;
+  border: 1px solid var(--sic-border) !important;
+  border-radius: 2px;
+  box-shadow: none !important;
+}
+
+.sic-graph-flow .react-flow__minimap-mask {
+  fill: color-mix(in oklab, var(--sic-background) 72%, transparent);
+}
+
+.sic-graph-flow .react-flow__minimap-node {
+  fill: var(--sic-primary);
+  stroke: none;
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-sans), ui-sans-serif, sans-serif;
+}
+
+.font-mono {
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
+
+/* Viewport-fixed brand mark — stays put while the page scrolls */
+.sic-page-watermark {
+  pointer-events: none;
+  user-select: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.sic-page-watermark__mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.85rem, 2vw, 1.35rem);
+  opacity: 0.06;
+}
+
+.sic-page-watermark__logo {
+  width: min(42vw, 260px);
+  height: auto;
+  display: block;
+}
+
+.sic-page-watermark__word {
+  font-family: var(--font-display), var(--font-sans), ui-sans-serif, sans-serif;
+  font-size: clamp(1.1rem, 4.2vw, 2.6rem);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: clip;
+  color: color-mix(in oklab, var(--sic-foreground) 70%, transparent);
+}
+
+@media (min-width: 640px) {
+  .sic-page-watermark__word {
+    letter-spacing: 0.22em;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .sic-page-watermark__mark {
+    opacity: 0.04;
+  }
+}
+
+::selection {
+  background: color-mix(in oklab, var(--sic-primary) 35%, transparent);
+  color: var(--sic-foreground);
+}
+
+/* Subtle scanline atmosphere — low opacity, respects reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .sic-atmosphere::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(255, 255, 255, 0.012) 3px
+    );
+    opacity: 0.4;
+  }
+}
+
+/* Market pulse marquees */
+.sic-marquee-track {
+  --marquee-duration: 45s;
+}
+
+.sic-marquee-left {
+  animation: sic-marquee-left var(--marquee-duration) linear infinite;
+}
+
+.sic-marquee-right {
+  animation: sic-marquee-right var(--marquee-duration) linear infinite;
+}
+
+.sic-marquee:hover .sic-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes sic-marquee-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes sic-marquee-right {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* Composer placeholder — gentle scroll so the full hint is readable on narrow fields */
+.sic-composer-placeholder-host {
+  container-type: inline-size;
+  container-name: sic-composer-ph;
+}
+
+.sic-composer-placeholder-marquee {
+  display: inline-block;
+  max-width: none;
+  padding-right: 1.25rem;
+  animation: sic-composer-placeholder-scroll 10s ease-in-out infinite;
+}
+
+@keyframes sic-composer-placeholder-scroll {
+  0%,
+  14% {
+    transform: translateX(0);
+  }
+  48%,
+  64% {
+    /* Slide just far enough to reveal the clipped end; no-op when text fits */
+    transform: translateX(min(0px, 100cqi - 100%));
+  }
+  90%,
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sic-composer-placeholder-marquee {
+    animation: none;
+  }
+}
+
+@keyframes sic-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sic-logo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sic-logo-pulse {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes sic-live-shine {
+  0% {
+    background-position: 200% center;
+  }
+  100% {
+    background-position: -200% center;
+  }
+}
+
+.animate-sic-live-shine {
+  animation: sic-live-shine 2.4s linear infinite;
+}
+
+@keyframes sic-placeholder-vibrate {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  10% {
+    transform: translateX(-2px);
+  }
+  20% {
+    transform: translateX(2px);
+  }
+  30% {
+    transform: translateX(-2px);
+  }
+  40% {
+    transform: translateX(2px);
+  }
+  50% {
+    transform: translateX(-1px);
+  }
+  60% {
+    transform: translateX(1px);
+  }
+  70%,
+  90% {
+    transform: translateX(0);
+  }
+}
+
+/* Applied to the input wrapper — vibrates the placeholder text periodically */
+.sic-placeholder-vibrate:not(:focus-within):not(.has-value) {
+  animation: sic-placeholder-vibrate 3.5s ease-in-out 2s infinite;
+}
+
+@keyframes sic-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sic-marquee-left,
+  .sic-marquee-right {
+    animation: none;
+    transform: translateX(0);
+  }
+
+  .sic-investigate-field:focus-within::before {
+    animation: none;
+  }
+}
+
+/* Investigate input — animated border on focus */
+.sic-investigate-field {
+  position: relative;
+  isolation: isolate;
+}
+
+.sic-investigate-field::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: 2px;
+  background: linear-gradient(
+    120deg,
+    var(--sic-border),
+    var(--sic-border),
+    var(--sic-border)
+  );
+  opacity: 1;
+  transition: opacity 180ms ease;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.sic-investigate-field:focus-within::before {
+  background: conic-gradient(
+    from var(--sic-focus-angle, 0deg),
+    transparent 0%,
+    color-mix(in oklab, var(--sic-primary) 15%, transparent) 18%,
+    var(--sic-primary) 32%,
+    color-mix(in oklab, var(--sic-primary) 15%, transparent) 46%,
+    transparent 62%,
+    transparent 100%
+  );
+  animation: sic-focus-orbit 2.4s linear infinite;
+  box-shadow: 0 0 18px color-mix(in oklab, var(--sic-primary) 18%, transparent);
+}
+
+.sic-investigate-field-inner {
+  position: relative;
+  z-index: 1;
+  border: 1px solid transparent;
+}
+
+@property --sic-focus-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes sic-focus-orbit {
+  to {
+    --sic-focus-angle: 360deg;
+  }
+}
+
+/* Target preview idle — soft presence while waiting for input */
+@keyframes sic-idle-scan {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.9;
+  }
+  92% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateY(340px);
+    opacity: 0;
+  }
+}
+
+@keyframes sic-idle-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--sic-primary) 0%, transparent);
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 8px 1px color-mix(in oklab, var(--sic-primary) 45%, transparent);
+  }
+}
+
+@keyframes sic-idle-pulse {
+  0%,
+  100% {
+    border-color: var(--sic-border);
+  }
+  50% {
+    border-color: color-mix(in oklab, var(--sic-primary) 45%, var(--sic-border));
+  }
+}
+
+@keyframes sic-idle-arc {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sic-idle-scan {
+    animation: sic-idle-scan 4.8s ease-in-out infinite;
+  }
+
+  .sic-idle-dot {
+    animation: sic-idle-dot 1.8s ease-in-out infinite;
+  }
+
+  .sic-idle-pulse {
+    animation: sic-idle-pulse 2.4s ease-in-out infinite;
+  }
+
+  .sic-idle-arc {
+    animation: sic-idle-arc 2.2s ease-in-out infinite;
+  }
+
+  .sic-capability-in {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 520ms ease,
+      transform 520ms ease;
+  }
+}
+
+/* Capabilities: horizontal expanding 3D card stack (desktop) */
+.sic-cap-stack {
+  perspective: 1400px;
+  transform-style: preserve-3d;
+  gap: 0.55rem;
+}
+
+.sic-cap-panel {
+  flex: 1 1 0;
+  transform-origin: center bottom;
+  transition:
+    flex 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 420ms ease,
+    border-color 320ms ease,
+    background-color 320ms ease,
+    opacity 500ms ease;
+}
+
+.sic-cap-panel-idle {
+  flex: 0.72 1 0;
+  transform: translateY(10px) rotateY(-8deg) scale(0.96);
+  border-color: color-mix(in oklab, var(--sic-border) 90%, transparent);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+
+.sic-cap-panel-active {
+  flex: 2.35 1 0;
+  z-index: 3;
+  transform: translateY(-14px) translateZ(28px) rotateY(0deg) scale(1.02);
+  border-color: color-mix(in oklab, var(--sic-primary) 45%, var(--sic-border));
+  background: color-mix(in oklab, var(--sic-surface) 88%, transparent);
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.45),
+    0 0 0 1px color-mix(in oklab, var(--sic-primary) 18%, transparent),
+    0 0 36px color-mix(in oklab, var(--sic-primary) 16%, transparent);
+}
+
+.sic-cap-panel-face {
+  transform: translateZ(0);
+}
+
+/* Mobile: rough piled deck — every card edge peeks out */
+.sic-cap-deck {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 19rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  perspective: 1100px;
+  perspective-origin: 50% 45%;
+  transform-style: preserve-3d;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  text-align: left;
+  overflow: visible;
+  transform-origin: center 60%;
+  animation: sic-cap-deck-nudge 3.6s ease-in-out infinite;
+}
+
+.sic-cap-deck:hover,
+.sic-cap-deck:focus-visible,
+.sic-cap-deck:active,
+.sic-cap-deck[data-flipping='true'] {
+  animation-play-state: paused;
+}
+
+@keyframes sic-cap-deck-nudge {
+  0%,
+  100% {
+    transform: rotate(0deg) translateX(0);
+  }
+  12% {
+    transform: rotate(-0.7deg) translateX(-1px);
+  }
+  24% {
+    transform: rotate(0.85deg) translateX(1.5px);
+  }
+  36% {
+    transform: rotate(-0.55deg) translateX(-1px);
+  }
+  48% {
+    transform: rotate(0.4deg) translateX(0.5px);
+  }
+  60%,
+  100% {
+    transform: rotate(0deg) translateX(0);
+  }
+}
+
+.sic-cap-deck-card {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 0.75rem;
+  height: 15.5rem;
+  display: flex;
+  flex-direction: column;
+  padding: 1.2rem;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in oklab, var(--sic-surface) 94%, transparent),
+      color-mix(in oklab, var(--sic-background) 97%, transparent)
+    );
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.4),
+    0 0 0 1px color-mix(in oklab, var(--sic-primary) 12%, transparent);
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 320ms ease;
+}
+
+/* Front content stays on the front face */
+.sic-cap-deck-card > * {
+  position: relative;
+  z-index: 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Card reverse — visible mid-flip past 90° */
+.sic-cap-deck-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border: 1px solid color-mix(in oklab, var(--sic-primary) 35%, var(--sic-border));
+  background:
+    radial-gradient(circle at 30% 25%, color-mix(in oklab, var(--sic-primary) 28%, transparent), transparent 55%),
+    linear-gradient(
+      145deg,
+      color-mix(in oklab, var(--sic-primary) 18%, #12151a),
+      #0c0e11 55%,
+      color-mix(in oklab, var(--sic-primary) 12%, #12151a)
+    );
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: inset 0 0 0 10px color-mix(in oklab, var(--sic-background) 55%, transparent);
+}
+
+/* Top card sits mostly straight so copy stays readable */
+.sic-cap-deck-card-top {
+  transform: translate3d(0, 0, 0) rotate(-1.5deg);
+  filter: none;
+  opacity: 1;
+}
+
+/* Rough offsets so left/right/top edges of lower cards stay visible */
+.sic-cap-deck-card-behind-1 {
+  transform: translate3d(10px, 8px, -12px) rotate(4.5deg);
+  filter: brightness(0.92);
+  opacity: 1;
+}
+
+.sic-cap-deck-card-behind-2 {
+  transform: translate3d(-14px, 14px, -24px) rotate(-6deg);
+  filter: brightness(0.86);
+  opacity: 1;
+}
+
+.sic-cap-deck-card-behind-3 {
+  transform: translate3d(16px, 22px, -36px) rotate(7.5deg);
+  filter: brightness(0.8);
+  opacity: 1;
+}
+
+.sic-cap-deck-card-behind-4 {
+  transform: translate3d(-8px, 28px, -48px) rotate(-3.5deg);
+  filter: brightness(0.74);
+  opacity: 1;
+}
+
+@keyframes sic-cap-deck-flip {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-1.5deg) rotateY(0deg);
+    box-shadow:
+      0 12px 28px rgba(0, 0, 0, 0.4),
+      0 0 0 1px color-mix(in oklab, var(--sic-primary) 12%, transparent);
+    opacity: 1;
+  }
+  18% {
+    transform: translate3d(2%, -6%, 36px) rotate(-1.5deg) rotateY(-28deg);
+    opacity: 1;
+  }
+  42% {
+    transform: translate3d(6%, -4%, 48px) rotate(-1deg) rotateY(-78deg);
+    opacity: 1;
+  }
+  58% {
+    /* past edge-on — reverse face is readable here */
+    transform: translate3d(10%, 0, 24px) rotate(2deg) rotateY(-108deg);
+    opacity: 1;
+  }
+  82% {
+    transform: translate3d(18%, 10%, -12px) rotate(8deg) rotateY(-155deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(28%, 18%, -40px) rotate(12deg) rotateY(-180deg);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+  }
+}
+
+.sic-cap-deck-card-flip {
+  animation: sic-cap-deck-flip 780ms cubic-bezier(0.33, 0.1, 0.25, 1) forwards;
+  pointer-events: none;
+  z-index: 30 !important;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sic-capability-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  .sic-cap-panel,
+  .sic-cap-panel-idle,
+  .sic-cap-panel-active {
+    flex: 1 1 0 !important;
+    transform: none !important;
+    transition: border-color 200ms ease, background-color 200ms ease !important;
+    box-shadow: none !important;
+  }
+
+  .sic-cap-deck-card,
+  .sic-cap-deck-card-flip,
+  .sic-cap-deck-card-top,
+  .sic-cap-deck-card-behind-1,
+  .sic-cap-deck-card-behind-2,
+  .sic-cap-deck-card-behind-3,
+  .sic-cap-deck-card-behind-4 {
+    transition: none !important;
+  }
+
+  .sic-cap-deck-card-flip {
+    animation: none !important;
+    opacity: 0;
+    transform: none;
+  }
+
+  .sic-cap-deck {
+    animation: none !important;
+  }
+}
+
+/* Tech investigation console scrollbar — app-wide + nested panels */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--sic-primary) 55%, #2a3340) transparent;
+}
+
+html {
+  scrollbar-color: color-mix(in oklab, var(--sic-primary) 55%, #2a3340) var(--sic-background);
+}
+
+*::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-track,
+.sic-scrollbar::-webkit-scrollbar-track {
+  background:
+    repeating-linear-gradient(
+      180deg,
+      transparent,
+      transparent 3px,
+      color-mix(in oklab, var(--sic-primary) 5%, transparent) 3px,
+      color-mix(in oklab, var(--sic-primary) 5%, transparent) 4px
+    ),
+    var(--sic-background);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--sic-primary) 85%, #fff) 0%,
+    var(--sic-primary) 35%,
+    color-mix(in oklab, var(--sic-primary) 30%, #0c0e11) 100%
+  );
+  border-radius: 999px;
+  box-shadow: 0 0 4px color-mix(in oklab, var(--sic-primary) 18%, transparent);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    180deg,
+    #e0f7ff 0%,
+    var(--sic-primary) 40%,
+    color-mix(in oklab, var(--sic-primary) 40%, #12151a) 100%
+  );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--sic-primary) 40%, transparent),
+    0 0 8px color-mix(in oklab, var(--sic-primary) 22%, transparent);
+}
+
+*::-webkit-scrollbar-thumb:active {
+  background: var(--sic-primary);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-corner,
+.sic-scrollbar::-webkit-scrollbar-corner {
+  background: var(--sic-background);
+}

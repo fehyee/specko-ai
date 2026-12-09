@@ -1,0 +1,41 @@
+export const queryKeys = {
+  marketOverview: ['market', 'overview'] as const,
+  marketMovers: (side: string, chain: string) => ['market', 'movers', side, chain] as const,
+  smartMoney: ['market', 'smart-money'] as const,
+  smartMoneyBoard: (params: string) => ['smart-money', 'board', params] as const,
+  smartMoneyNetflows: (chains: string) => ['smart-money', 'netflows', chains] as const,
+  smartMoneyDex: (chains: string) => ['smart-money', 'dex', chains] as const,
+  smartMoneyPerps: ['smart-money', 'perps'] as const,
+  smartMoneyPeek: (chain: string, address: string) =>
+    ['smart-money', 'peek', chain, address] as const,
+  socialBoard: (params: string) => ['social', 'board', params] as const,
+  socialTopic: (topic: string) => ['social', 'topic', topic] as const,
+  socialHeat: (topics: string) => ['social', 'heat', topics] as const,
+  investigations: ['investigations'] as const,
+  watchlists: ['watchlists'] as const,
+  alertEvents: (filter: string) => ['alerts', 'events', filter] as const,
+  alertUnread: ['alerts', 'unread'] as const,
+  alertRules: ['alerts', 'rules'] as const,
+  reports: ['reports'] as const,
+  report: (id: string) => ['reports', id] as const,
+  featureFlags: ['platform', 'feature-flags'] as const,
+  tradeBootstrap: ['trade', 'bootstrap'] as const,
+  tradePositions: (chain = 'robinhood') => ['trade', 'positions', chain] as const,
+  convictions: ['convictions'] as const,
+} as const;
+
+/** Client stale times — align with API Redis/memory TTLs so we don't thrash. */
+export const queryStaleTime = {
+  marketOverview: 60_000,
+  marketMovers: 60_000,
+  smartMoney: 90_000,
+  smartMoneyDesk: 60_000,
+  socialDesk: 60_000,
+  graphDesk: 60_000,
+  investigations: 30_000,
+  watchlists: 30_000,
+  alerts: 20_000,
+  reports: 30_000,
+  featureFlags: 60_000,
+  tradeBootstrap: 15_000,
+} as const;

@@ -1,0 +1,16 @@
+{
+  "extends": "../../packages/config/typescript/nextjs.json",
+  "compilerOptions": {
+    "plugins": [{ "name": "next" }],
+    "paths": {
+      "@/*": ["./src/*"],
+      "@sic-ai/ui": ["../../packages/ui/src/index.ts"],
+      "@sic-ai/ui/*": ["../../packages/ui/src/*"],
+      "@sic-ai/sdk": ["../../packages/sdk/src/index.ts"],
+      "@sic-ai/types": ["../../packages/types/src/index.ts"]
+    },
+    "allowImportingTsExtensions": false
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules"]
+}

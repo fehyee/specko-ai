@@ -1,0 +1,85 @@
+:root {
+  /* Near-black investigation console — dark by default */
+  --sic-background: #050607;
+  --sic-foreground: #f2f4f7;
+  --sic-surface: #0c0e11;
+  --sic-surface-elevated: #12151a;
+  --sic-border: #1e242d;
+  --sic-border-strong: #2a3340;
+  /* --sic-primary: #7dd3fc; ice/sky */
+  /* --sic-primary: #bcff00; RGB 188, 255, 0 */
+  /* Specko AI — gecko-green (distinct from SIC lime) */
+  --sic-primary: #3ecf8e;
+  --sic-primary-muted: rgba(62, 207, 142, 0.14);
+  --sic-success: #34d399;
+  --sic-warning: #fbbf24;
+  --sic-danger: #f87171;
+  --sic-muted: #8b95a5;
+  --sic-grid: rgba(255, 255, 255, 0.035);
+}
+
+@theme inline {
+  --color-sic-background: var(--sic-background);
+  --color-sic-foreground: var(--sic-foreground);
+  --color-sic-surface: var(--sic-surface);
+  --color-sic-surface-elevated: var(--sic-surface-elevated);
+  --color-sic-border: var(--sic-border);
+  --color-sic-border-strong: var(--sic-border-strong);
+  --color-sic-primary: var(--sic-primary);
+  --color-sic-primary-muted: var(--sic-primary-muted);
+  --color-sic-success: var(--sic-success);
+  --color-sic-warning: var(--sic-warning);
+  --color-sic-danger: var(--sic-danger);
+  --color-sic-muted: var(--sic-muted);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-display: var(--font-display);
+}
+
+
+a,
+button {
+  cursor: pointer;
+}
+
+/* When SIC cursors are on, interactive chrome uses the brand arrow */
+html.sic-cursor-on a,
+html.sic-cursor-on button {
+  cursor: url('/cursors/sic-arrow.svg') 1 1, pointer;
+}
+
+/* Film grain on filled buttons — SVG turbulence, no asset required */
+.sic-btn-noise {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.sic-btn-noise::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.72;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.85 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 96px 96px;
+  background-repeat: repeat;
+}
+
+/* Extra grit pass on primary/danger so lime/red fills read textured */
+.sic-btn-noise::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.28;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n2'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n2)' opacity='0.9'/%3E%3C/svg%3E");
+  background-size: 64px 64px;
+  background-repeat: repeat;
+}

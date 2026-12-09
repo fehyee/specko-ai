@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+  <!-- Classic pointer, brand primary. Hotspot: tip at 1,1 -->
+  <path
+    fill="#bdff00"
+    stroke="#12151a"
+    stroke-width="1.2"
+    stroke-linejoin="round"
+    d="M1.2 1.2 1.2 17.6 6.4 12.8 10.2 21.2 13.6 19.7 9.6 11.2 17.4 11.2 Z"
+  />
+</svg>

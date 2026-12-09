@@ -1,0 +1,966 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum AdminTier {
+  SUPER
+  OPERATIONS
+  SUPPORT
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum AppLogLevel {
+  INFO
+  WARNING
+  ERROR
+  CRITICAL
+}
+
+enum JobRunStatus {
+  WAITING
+  ACTIVE
+  COMPLETED
+  FAILED
+  DELAYED
+  CANCELLED
+}
+
+enum InvestigationType {
+  WALLET
+  TOKEN
+  TRANSACTION
+  CONTRACT
+  COMPARE
+  GENERAL
+}
+
+enum InvestigationStatus {
+  PENDING
+  COLLECTING
+  ANALYZING
+  COMPLETED
+  FAILED
+  PARTIAL
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+enum FindingSeverity {
+  INFO
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ConfidenceLevel {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model User {
+  id              String      @id @default(uuid())
+  email           String      @unique
+  username        String?     @unique
+  passwordHash    String?
+  googleId        String?     @unique
+  avatar          String?
+  role            UserRole    @default(USER)
+  adminTier       AdminTier?
+  status          UserStatus  @default(ACTIVE)
+  lastActiveAt    DateTime?
+  /// When set and in the future, Ask/Investigate (and related AI) are blocked until then.
+  cooldownUntil   DateTime?
+  /// Existing accounts default verified; new email signups set this false until OTP.
+  emailVerified   Boolean     @default(true)
+  emailVerifiedAt DateTime?
+  /// Authenticator-app 2FA. Off until the user confirms a code in Settings.
+  totpEnabled     Boolean     @default(false)
+  totpSecretEnc   String?
+  totpPendingEnc  String?
+  /// Last accepted TOTP time step, so a code cannot be reused.
+  totpLastStep    Int?
+  /// Legacy: set when the Home tour was finished before per-page tours. Still honored as home=done.
+  productTourCompletedAt DateTime?
+  /// Per-page tour completions: { "home": "ISO", "settings": "ISO", "portfolio": "ISO", ... }
+  productTourPages       Json?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  investigations      Investigation[]
+  chatThreads         ChatThread[]
+  refreshTokens       RefreshToken[]
+  watchlists          Watchlist[]
+  passwordResetTokens PasswordResetToken[]
+  emailOtps           EmailOtp[]
+  alertRules          AlertRule[]
+  alertEvents         AlertEvent[]
+  aiUsageEvents       AiUsageEvent[]
+  auditLogs           AuditLog[]        @relation("AuditActor")
+  appLogs             AppLog[]
+  feedback            UserFeedback[]
+  tradingAccount      TradingAccount?
+  tradeSession        TradeSession?
+  executionOrders     ExecutionOrder[]
+  copyTradeTasks      CopyTradeTask[]
+  withdrawalRequests  WithdrawalRequest[]
+  executionAuditEvents ExecutionAuditEvent[]
+  tradeConfirmTokens  TradeConfirmToken[]
+  convictions         Conviction[]
+  telegramLink        TelegramLink?
+  telegramLinkTokens  TelegramLinkToken[]
+  telegramBotSettings TelegramBotSettings?
+  telegramDestinations TelegramDestination[]
+  sharedReplies       SharedReply[]
+
+  @@index([role])
+  @@index([status])
+  @@map("users")
+}
+
+model EmailOtp {
+  id        String    @id @default(uuid())
+  userId    String
+  codeHash  String
+  expiresAt DateTime
+  usedAt    DateTime?
+  attempts  Int       @default(0)
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("email_otps")
+}
+
+model WaitlistSignup {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  source    String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("waitlist_signups")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+model RefreshToken {
+  id         String   @id @default(uuid())
+  userId     String
+  tokenHash  String   @unique
+  expiresAt  DateTime
+  lastUsedAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model Investigation {
+  id        String               @id @default(uuid())
+  userId    String
+  title     String
+  type      InvestigationType    @default(GENERAL)
+  target    String?
+  query     String
+  status    InvestigationStatus  @default(PENDING)
+  summary   String?
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages Message[]
+  evidence Evidence[]
+  findings Finding[]
+  reports  Report[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([type])
+  @@map("investigations")
+}
+
+/** Global Ask SIC conversation (not tied to a single investigation). */
+model ChatThread {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String?
+  /// Entity memory for follow-ups (e.g. activeToken address/chain/symbol)
+  context   Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages ChatMessage[]
+
+  @@index([userId])
+  @@map("chat_threads")
+}
+
+model ChatMessage {
+  id        String      @id @default(uuid())
+  threadId  String
+  role      MessageRole
+  content   String
+  metadata  Json?
+  createdAt DateTime    @default(now())
+
+  thread ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([threadId])
+  @@map("chat_messages")
+}
+
+/** Public snapshot of one SIC reply. Anonymous viewers get a clipped preview. */
+model SharedReply {
+  id        String            @id @default(uuid())
+  userId    String
+  source    SharedReplySource
+  messageId String            @unique
+  content   String
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("shared_replies")
+}
+
+enum SharedReplySource {
+  ASK
+  INVESTIGATE
+}
+
+model Message {
+  id              String      @id @default(uuid())
+  investigationId String
+  role            MessageRole
+  content         String
+  metadata        Json?
+  createdAt       DateTime    @default(now())
+
+  investigation Investigation @relation(fields: [investigationId], references: [id], onDelete: Cascade)
+
+  @@index([investigationId])
+  @@map("messages")
+}
+
+model Evidence {
+  id              String   @id @default(uuid())
+  investigationId String
+  type            String
+  provider        String
+  title           String?
+  summary         String?
+  rawData         Json
+  normalizedData  Json
+  createdAt       DateTime @default(now())
+
+  investigation Investigation @relation(fields: [investigationId], references: [id], onDelete: Cascade)
+
+  @@index([investigationId])
+  @@index([provider])
+  @@map("evidence")
+}
+
+model Finding {
+  id              String           @id @default(uuid())
+  investigationId String
+  title           String
+  description     String
+  confidence      ConfidenceLevel  @default(MEDIUM)
+  confidenceScore Float?
+  severity        FindingSeverity  @default(INFO)
+  evidenceIds     String[]         @default([])
+  createdAt       DateTime         @default(now())
+
+  investigation Investigation @relation(fields: [investigationId], references: [id], onDelete: Cascade)
+
+  @@index([investigationId])
+  @@map("findings")
+}
+
+model Report {
+  id              String   @id @default(uuid())
+  investigationId String
+  version         Int      @default(1)
+  markdown        String
+  html            String?
+  pdfUrl          String?
+  createdAt       DateTime @default(now())
+
+  investigation Investigation @relation(fields: [investigationId], references: [id], onDelete: Cascade)
+
+  @@index([investigationId])
+  @@map("reports")
+}
+
+model Watchlist {
+  id        String   @id @default(uuid())
+  userId    String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items WatchlistItem[]
+
+  @@unique([userId, name])
+  @@index([userId])
+  @@map("watchlists")
+}
+
+model WatchlistItem {
+  id          String   @id @default(uuid())
+  watchlistId String
+  /** Stable dedupe key: kind:address|title */
+  uniqueKey   String
+  kind        String
+  title       String
+  subtitle    String?
+  address     String?
+  chainId     String?
+  createdAt   DateTime @default(now())
+
+  watchlist Watchlist @relation(fields: [watchlistId], references: [id], onDelete: Cascade)
+
+  @@unique([watchlistId, uniqueKey])
+  @@index([watchlistId])
+  @@index([kind])
+  @@map("watchlist_items")
+}
+
+enum AlertSource {
+  SMART_MONEY
+  WATCHLIST
+  INVESTIGATION
+  RISK
+  GRAPH_PATH
+}
+
+model AlertRule {
+  id           String      @id @default(uuid())
+  userId       String
+  name         String
+  enabled      Boolean     @default(true)
+  source       AlertSource
+  /// Source-specific thresholds / addresses / chains
+  config       Json        @default("{}")
+  notifyInApp  Boolean     @default(true)
+  notifyEmail  Boolean     @default(false)
+  webhookUrl   String?
+  lastCheckedAt DateTime?
+  lastFiredAt   DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  events AlertEvent[]
+
+  @@index([userId])
+  @@index([enabled, source])
+  @@map("alert_rules")
+}
+
+model AlertEvent {
+  id            String      @id @default(uuid())
+  userId        String
+  ruleId        String?
+  source        AlertSource
+  title         String
+  body          String
+  href          String?
+  entityKind    String?
+  entityAddress String?
+  entityChain   String?
+  /// Dedupe key so the same signal does not spam
+  fingerprint   String
+  payload       Json?
+  readAt        DateTime?
+  emailedAt     DateTime?
+  webhookAt     DateTime?
+  createdAt     DateTime    @default(now())
+
+  user User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rule AlertRule? @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, fingerprint])
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
+  @@index([ruleId])
+  @@map("alert_events")
+}
+
+model AiUsageEvent {
+  id               String   @id @default(uuid())
+  userId           String?
+  investigationId  String?
+  job              String
+  model            String
+  tier             String
+  promptTokens     Int      @default(0)
+  completionTokens Int      @default(0)
+  totalTokens      Int      @default(0)
+  costUsd          Float?
+  latencyMs        Int?
+  status           String   @default("ok")
+  meta             Json?
+  createdAt        DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([investigationId])
+  @@index([createdAt])
+  @@index([model])
+  @@map("ai_usage_events")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorUserId String?
+  action     String
+  targetType String
+  targetId   String?
+  meta       Json?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([actorUserId])
+  @@index([action])
+  @@map("audit_logs")
+}
+
+model AppLog {
+  id              String      @id @default(uuid())
+  level           AppLogLevel @default(INFO)
+  category        String
+  message         String
+  meta            Json?
+  userId          String?
+  investigationId String?
+  provider        String?
+  createdAt       DateTime    @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([level])
+  @@index([category])
+  @@index([provider])
+  @@map("app_logs")
+}
+
+model FeatureFlag {
+  id             String   @id @default(uuid())
+  key            String   @unique
+  description    String?
+  enabled        Boolean  @default(false)
+  rolloutPercent Int      @default(100)
+  internalOnly   Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@map("feature_flags")
+}
+
+model PlatformSetting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     Json
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  @@map("platform_settings")
+}
+
+enum FeedbackKind {
+  ANSWER_REPORT
+  FEATURE
+  ESCALATION
+}
+
+enum FeedbackStatus {
+  OPEN
+  REVIEWED
+  CLOSED
+}
+
+model UserFeedback {
+  id        String         @id @default(uuid())
+  userId    String
+  kind      FeedbackKind
+  status    FeedbackStatus @default(OPEN)
+  rating    Int?
+  message   String
+  /// threadId, messageId, contentSnippet, source (ask|investigate), href
+  context   Json?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([kind, createdAt])
+  @@map("user_feedback")
+}
+
+model JobRun {
+  id         String       @id @default(uuid())
+  queue      String
+  jobName    String
+  status     JobRunStatus @default(WAITING)
+  payload    Json?
+  error      String?
+  attempts   Int          @default(0)
+  externalId String?
+  startedAt  DateTime     @default(now())
+  finishedAt DateTime?
+
+  @@index([queue, status])
+  @@index([startedAt])
+  @@map("job_runs")
+}
+
+model SystemNotification {
+  id        String    @id @default(uuid())
+  kind      String
+  title     String
+  body      String
+  severity  String    @default("info")
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([createdAt])
+  @@index([readAt])
+  @@map("system_notifications")
+}
+
+enum ExecutionProvider {
+  GMGN
+  /// Turnkey custody + LI.FI routing (default multi-user lane)
+  SELF_CUSTODY
+}
+
+enum TradingAccountStatus {
+  PENDING_SETUP
+  ACTIVE
+  SUSPENDED
+}
+
+enum ExecutionOrderKind {
+  MARKET
+  LIMIT
+  STRATEGY
+  COPY_MIRROR
+}
+
+enum ExecutionOrderStatus {
+  DRAFT
+  PENDING_CONFIRM
+  SUBMITTED
+  OPEN
+  PARTIAL
+  FILLED
+  CANCELLED
+  FAILED
+}
+
+enum CopyTradeTaskStatus {
+  DRAFT
+  ARMED
+  PAUSED
+  STOPPED
+  AUTO_PAUSED
+}
+
+enum WithdrawWhitelistStatus {
+  PENDING_COOLDOWN
+  ACTIVE
+  REMOVED
+}
+
+enum WithdrawalRequestStatus {
+  PENDING_CONFIRM
+  SUBMITTED
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum ConvictionStatus {
+  ACTIVE
+  EXITED
+  REVOKED
+}
+
+/** One trading identity per user (Turnkey+LI.FI default; GMGN single-operator legacy). */
+model TradingAccount {
+  id                 String               @id @default(uuid())
+  userId             String               @unique
+  provider           ExecutionProvider    @default(SELF_CUSTODY)
+  status             TradingAccountStatus @default(PENDING_SETUP)
+  providerAccountRef String?
+  /// Turnkey sub-organization id when using per-user sub-orgs (optional)
+  turnkeySubOrgId    String?
+  /// Turnkey wallet id holding EVM + Solana accounts
+  turnkeyWalletId    String?
+  policy             Json?
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+
+  user                 User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wallets              TradingWallet[]
+  orders               ExecutionOrder[]
+  copyTasks            CopyTradeTask[]
+  withdrawWhitelist    WithdrawWhitelistAddress[]
+  withdrawals          WithdrawalRequest[]
+
+  @@index([provider, status])
+  @@index([turnkeyWalletId])
+  @@map("trading_accounts")
+}
+
+model TradingWallet {
+  id               String   @id @default(uuid())
+  tradingAccountId String
+  chain            String
+  address          String
+  isPrimary        Boolean  @default(true)
+  label            String?
+  createdAt        DateTime @default(now())
+
+  tradingAccount TradingAccount @relation(fields: [tradingAccountId], references: [id], onDelete: Cascade)
+
+  @@unique([tradingAccountId, chain, address])
+  /** Global exclusivity: one SIC trading account may own a given chain+address. */
+  @@unique([chain, address])
+  @@index([tradingAccountId])
+  @@index([address])
+  @@map("trading_wallets")
+}
+
+/** One endless trade chat per user. */
+model TradeSession {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  context   Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages TradeMessage[]
+
+  @@map("trade_sessions")
+}
+
+model TradeMessage {
+  id        String      @id @default(uuid())
+  sessionId String
+  role      MessageRole
+  content   String
+  /// quote_card | confirm_card | execution_result | order_update | account_notice | error
+  metadata  Json?
+  createdAt DateTime    @default(now())
+
+  session TradeSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, createdAt])
+  @@map("trade_messages")
+}
+
+model ExecutionOrder {
+  id                String               @id @default(uuid())
+  userId            String
+  tradingAccountId  String
+  provider          ExecutionProvider    @default(GMGN)
+  chain             String
+  kind              ExecutionOrderKind
+  side              String
+  baseToken         String?
+  quoteToken        String?
+  amountIn          String?
+  amountOut         String?
+  providerOrderId   String?
+  providerGroupTag  String?
+  status            ExecutionOrderStatus @default(DRAFT)
+  feeBreakdown      Json?
+  txHashes          Json?
+  investigationId   String?
+  tradeSessionId    String?
+  requestedAt       DateTime?
+  submittedAt       DateTime?
+  filledAt          DateTime?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tradingAccount TradingAccount      @relation(fields: [tradingAccountId], references: [id], onDelete: Cascade)
+  strategies     ExecutionStrategy[]
+  convictions    Conviction[]
+
+  @@index([userId, createdAt])
+  @@index([tradingAccountId, status])
+  @@index([providerOrderId])
+  @@map("execution_orders")
+}
+
+model ExecutionStrategy {
+  id                 String   @id @default(uuid())
+  executionOrderId   String
+  providerStrategyId String?
+  orderType          String
+  subOrderType       String?
+  params             Json?
+  status             String   @default("open")
+  expiresAt          DateTime?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  executionOrder ExecutionOrder @relation(fields: [executionOrderId], references: [id], onDelete: Cascade)
+
+  @@index([executionOrderId])
+  @@map("execution_strategies")
+}
+
+model CopyTradeTask {
+  id               String              @id @default(uuid())
+  userId           String
+  tradingAccountId String
+  chain            String
+  targetWallet     String
+  rules            Json
+  status           CopyTradeTaskStatus @default(DRAFT)
+  providerTaskRef  String?
+  failureCount     Int                 @default(0)
+  lastMirroredAt   DateTime?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tradingAccount TradingAccount @relation(fields: [tradingAccountId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([tradingAccountId])
+  @@map("copy_trade_tasks")
+}
+
+model WithdrawWhitelistAddress {
+  id               String                  @id @default(uuid())
+  tradingAccountId String
+  chain            String
+  address          String
+  label            String?
+  status           WithdrawWhitelistStatus @default(PENDING_COOLDOWN)
+  activatedAt      DateTime?
+  createdAt        DateTime                @default(now())
+
+  tradingAccount TradingAccount @relation(fields: [tradingAccountId], references: [id], onDelete: Cascade)
+
+  @@unique([tradingAccountId, chain, address])
+  @@index([tradingAccountId, status])
+  @@map("withdraw_whitelist_addresses")
+}
+
+model WithdrawalRequest {
+  id               String                  @id @default(uuid())
+  userId           String
+  tradingAccountId String
+  chain            String
+  token            String
+  amount           String
+  destination      String
+  status           WithdrawalRequestStatus @default(PENDING_CONFIRM)
+  providerRef      String?
+  txHash           String?
+  feeBreakdown     Json?
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tradingAccount TradingAccount @relation(fields: [tradingAccountId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([tradingAccountId, status])
+  @@map("withdrawal_requests")
+}
+
+model ExecutionAuditEvent {
+  id         String   @id @default(uuid())
+  userId     String
+  entityType String
+  entityId   String?
+  action     String
+  payload    Json?
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([entityType, entityId])
+  @@map("execution_audit_events")
+}
+
+/** Single-use confirm token for trade card actions. */
+model TradeConfirmToken {
+  id        String    @id @default(uuid())
+  userId    String
+  messageId String
+  confirmId String    @unique
+  payload   Json
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("trade_confirm_tokens")
+}
+
+/** Public, wallet-private attestation that a SIC trader bought a token. */
+model Conviction {
+  id               String           @id @default(uuid())
+  publicSlug       String           @unique
+  userId           String
+  executionOrderId String?
+  chain            String
+  tokenMint        String
+  tokenSymbol      String
+  tokenName        String?
+  boughtAt         DateTime
+  costUsd          Float?
+  disclosure       Json
+  status           ConvictionStatus @default(ACTIVE)
+  payloadHash      String
+  signature        String
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  executionOrder ExecutionOrder?  @relation(fields: [executionOrderId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([userId, chain, tokenMint])
+  @@index([executionOrderId])
+  @@map("convictions")
+}
+
+enum TelegramDestinationKind {
+  DM
+  GROUP
+  CHANNEL
+}
+
+model TelegramLink {
+  id                String   @id @default(uuid())
+  userId            String   @unique
+  telegramUserId    String   @unique
+  telegramUsername  String?
+  telegramFirstName String?
+  dmChatId          String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("telegram_links")
+}
+
+model TelegramLinkToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("telegram_link_tokens")
+}
+
+model TelegramBotSettings {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  autoPost        Boolean  @default(false)
+  notifyOnFill    Boolean  @default(true)
+  postToDm        Boolean  @default(true)
+  skipStables     Boolean  @default(true)
+  minUsd          Float    @default(0)
+  mintAllowlist   String[] @default([])
+  mintBlocklist   String[] @default([])
+  sizeMode        String   @default("bucket")
+  liveStatus      Boolean  @default(true)
+  showPnl         Boolean  @default(false)
+  noteTemplate    String?
+  captionTemplate String   @default("Called {symbol} on SIC\nVerified buy by @{handle} · wallet private\n{url}")
+  includePrice    Boolean  @default(true)
+  includeMcap     Boolean  @default(true)
+  quietHoursStart String?
+  quietHoursEnd   String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("telegram_bot_settings")
+}
+
+model TelegramDestination {
+  id        String                   @id @default(uuid())
+  userId    String
+  chatId    String
+  kind      TelegramDestinationKind
+  title     String?
+  enabled   Boolean                  @default(false)
+  createdAt DateTime                 @default(now())
+  updatedAt DateTime                 @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, chatId])
+  @@index([chatId])
+  @@map("telegram_destinations")
+}

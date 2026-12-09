@@ -1,0 +1,1 @@
+{"jsonrpc":"2.0","id":1,"method":"eth_getBalance","params":["0x72172234BD2739E2881b9D25Babdd163501aCF4c","latest"]}
