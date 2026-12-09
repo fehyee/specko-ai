@@ -52,3 +52,6 @@ dextools-chains.json
 # Deploy tooling local state
 .vercel
 .railway
+
+tmp-*.json
+GITHUB_SETUP.md.bak
