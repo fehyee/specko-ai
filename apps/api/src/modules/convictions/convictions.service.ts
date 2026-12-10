@@ -818,14 +818,14 @@ export class ConvictionsService {
             },
           });
       if (!order) {
-        throw new NotFoundException('No filled SIC buy found for that order.');
+        throw new NotFoundException('No filled Specko buy found for that order.');
       }
       if (!aliases.includes(order.chain.toLowerCase()) && canonicalChain(order.chain) !== input.chain) {
         throw new BadRequestException('Order chain does not match.');
       }
       const tokenMint = mintKey(input.tokenMint) || mintKey(boughtMint(order));
       if (!tokenMint || !isSicBuyOfToken(order, tokenMint)) {
-        throw new BadRequestException('That fill is not a SIC buy of this token.');
+        throw new BadRequestException('That fill is not a Specko buy of this token.');
       }
       return {
         executionOrderId: order.id,
@@ -853,7 +853,7 @@ export class ConvictionsService {
     });
     const buys = fills.filter((f) => isSicBuyOfToken(f, tokenMint));
     if (buys.length === 0) {
-      throw new BadRequestException('Conviction Call-out requires a buy filled through SIC Trade.');
+      throw new BadRequestException('Conviction Call-out requires a buy filled through Specko Trade.');
     }
 
     const first = buys[0]!;

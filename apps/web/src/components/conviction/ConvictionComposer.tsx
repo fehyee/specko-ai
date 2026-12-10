@@ -146,7 +146,7 @@ function ConvictionComposerModal({
               Call out
               <InfoTip
                 label="What a call-out is"
-                text="A public card that SIC attests from this Trade fill. Strangers can verify the buy. Your wallet and transaction hash stay private."
+                text="A public card that Specko attests from this Trade fill. Strangers can verify the buy. Your wallet and transaction hash stay private."
               />
             </p>
             <h2
@@ -156,7 +156,7 @@ function ConvictionComposerModal({
               Conviction Call-out
               <InfoTip
                 label="What Conviction Call-out is"
-                text="Proof you bought a token in SIC Trade, without doxxing the custody wallet. You choose how much size and P&L to show. Revoke anytime from Conviction Call-out."
+                text="Proof you bought a token in Specko Trade, without doxxing the custody wallet. You choose how much size and P&L to show. Revoke anytime from Conviction Call-out."
               />
             </h2>
           </div>
@@ -196,7 +196,7 @@ function ConvictionComposerModal({
                   </span>
                   <InfoTip
                     label="Why a public tag is required"
-                    text="The public card is signed to your SIC tag (@username), not a wallet or legal/full name. Without a tag there is nothing public to attach the attestation to."
+                    text="The public card is signed to your Specko tag (@username), not a wallet or legal/full name. Without a tag there is nothing public to attach the attestation to."
                   />
                 </p>
               ) : (

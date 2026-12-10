@@ -75,7 +75,7 @@ export function ConvictionUsernameGate() {
           id="conviction-username-title"
           className="mt-2 font-display text-xl tracking-wide text-sic-foreground"
         >
-          Set your SIC tag
+          Set your Specko tag
         </h2>
         <p className="mt-2 text-sm text-sic-muted">
           Conviction callouts are signed to your public tag (@handle), not your email or wallet.

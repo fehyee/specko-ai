@@ -1,5 +1,7 @@
 'use client';
 
+import { Suspense } from 'react';
+
 import { cn } from '@sic-ai/ui';
 
 import { SessionCooldownOverlay } from '@/components/auth/SessionCooldownOverlay';
@@ -29,8 +31,10 @@ export function AppShell({
   return (
     <UpgradeProProvider>
       <SidebarProvider>
-      <div className="flex h-dvh overflow-hidden bg-sic-background text-sic-foreground">
-        <Sidebar />
+      <div className="sic-atmosphere flex h-dvh overflow-hidden bg-sic-background text-sic-foreground">
+        <Suspense fallback={null}>
+          <Sidebar />
+        </Suspense>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <ConsoleTopBar />
           {showLiveTicker ? <LiveActivityTicker /> : null}
@@ -45,7 +49,7 @@ export function AppShell({
             {!workspace ? (
               <div
                 aria-hidden
-                className="pointer-events-none absolute inset-0 z-0 opacity-80 [background-image:linear-gradient(to_right,var(--sic-grid)_1px,transparent_1px),linear-gradient(to_bottom,var(--sic-grid)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]"
+                className="pointer-events-none absolute inset-0 z-0 opacity-50 [background-image:radial-gradient(circle_at_1px_1px,var(--sic-grid)_1px,transparent_0)] [background-size:28px_28px] [mask-image:radial-gradient(ellipse_at_center,black_15%,transparent_72%)]"
               />
             ) : null}
             <div
@@ -59,7 +63,9 @@ export function AppShell({
               {children}
             </div>
           </main>
-          <MobileNav />
+          <Suspense fallback={null}>
+            <MobileNav />
+          </Suspense>
         </div>
         <ProductTour />
         <SessionCooldownOverlay />

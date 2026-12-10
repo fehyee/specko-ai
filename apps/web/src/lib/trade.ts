@@ -200,7 +200,7 @@ export async function fetchTradeBootstrap(): Promise<TradeBootstrap> {
 
   const response = await apiFetch('/trade/bootstrap');
 
-  return parseData<TradeBootstrap>(response, 'Failed to load SIC Trade');
+  return parseData<TradeBootstrap>(response, 'Failed to load Specko Trade');
 
 }
 
@@ -513,7 +513,7 @@ export function tradeCustodyLabel(_bootstrap: Pick<
   TradeBootstrap,
   'executionProvider' | 'account'
 >): string {
-  return 'SIC custody';
+  return 'Specko custody';
 }
 
 export function tradeStatusLabel(status: string): string {
@@ -528,7 +528,7 @@ export type SwapTokenOption = {
   logoURI?: string;
 };
 
-/** Native gas tokens for SIC Trade launch chains (no contract to paste). */
+/** Native gas tokens for Specko Trade launch chains (no contract to paste). */
 export const NATIVE_SWAP_BY_CHAIN: Record<string, SwapTokenOption> = {
   sol: {
     address: '11111111111111111111111111111111',

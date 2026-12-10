@@ -83,7 +83,7 @@ export function ConvictionCard({
             Conviction Call-out
             <InfoTip
               label="Verified buy"
-              text="SIC attested this buy from its custodial Trade wallet. The badge is not a wallet address or transaction."
+              text="Specko attested this buy from its custodial Trade wallet. The badge is not a wallet address or transaction."
             />
           </p>
           <p className="mt-0.5 font-display text-2xl tracking-wide text-sic-foreground">
@@ -104,7 +104,7 @@ export function ConvictionCard({
             Trader
             <InfoTip
               label="About trader"
-              text="Public SIC tag (@username). Never a legal/full name or wallet address."
+              text="Public Specko tag (@username). Never a legal/full name or wallet address."
             />
           </dt>
           <dd className="mt-1 truncate text-sm text-sic-foreground">@{card.handle}</dd>
@@ -114,7 +114,7 @@ export function ConvictionCard({
             Bought
             <InfoTip
               label="About bought date"
-              text="When SIC recorded the fill. Not a transaction hash — explorers cannot use this to find the wallet."
+              text="When Specko recorded the fill. Not a transaction hash — explorers cannot use this to find the wallet."
             />
           </dt>
           <dd className="mt-1 text-sm text-sic-foreground">{formatWhen(card.boughtAt)}</dd>
@@ -183,7 +183,7 @@ export function ConvictionCard({
       ) : null}
 
       <p className="flex w-full items-center gap-1 border-t border-sic-border/70 px-4 py-2 font-mono text-[10px] text-sic-muted">
-        Verified by SIC · wallet private
+        Verified by Specko · wallet private
         <InfoTip
           label="About verification fingerprint"
           text="Checksum of the attestation. It is not a wallet, tx hash, or amount. Anyone can check the card; nobody can reverse it to your address."

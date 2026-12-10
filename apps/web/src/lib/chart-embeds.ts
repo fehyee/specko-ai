@@ -1,11 +1,10 @@
-/** Chart embed helpers — TradingView for listed symbols. Other tokens use the custom candle chart. */
+/** Chart embed helpers — CoinGecko candle chart is primary; TradingView is optional for majors. */
 
-/** `geckoterminal` is the non-TradingView path: the custom candle chart. */
+/** `geckoterminal` label = custom candle chart (CoinGecko Pro → fallbacks). */
 export type ChartEmbedProvider = 'tradingview' | 'geckoterminal';
 
-/** Well-known contracts → TradingView symbols (CEX-listed). */
+/** Well-known contracts → TradingView symbols (CEX-listed). Used only if user switches. */
 const TV_BY_ADDRESS: Record<string, string> = {
-  // native placeholders handled by symbol
   '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2': 'BINANCE:ETHUSDT', // WETH
   '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48': 'BINANCE:USDCUSDT', // USDC
   '0xdac17f958d2ee523a2206206994597c13d831ec7': 'BINANCE:USDTUSDT', // USDT
@@ -14,7 +13,7 @@ const TV_BY_ADDRESS: Record<string, string> = {
   '0x514910771af9ca656af840dff83e8264ecf986ca': 'BINANCE:LINKUSDT',
   '0x1f9840a85d5af5bf1d1762f925bdaddc4201f984': 'BINANCE:UNIUSDT',
   '0x6982508145454ce325ddbe47a25d4ec3d2311933': 'BINANCE:PEPEUSDT',
-  so11111111111111111111111111111111111111112: 'BINANCE:SOLUSDT', // wrapped SOL mint style
+  so11111111111111111111111111111111111111112: 'BINANCE:SOLUSDT',
 };
 
 const TV_BY_SYMBOL: Record<string, string> = {
@@ -54,14 +53,14 @@ export function resolveTradingViewSymbol(input: {
   if (!sym || sym.length > 12) return null;
   if (TV_BY_SYMBOL[sym]) return TV_BY_SYMBOL[sym];
 
-  // Obscure tokens and new pools use the custom candle chart.
   return null;
 }
 
-export function pickDefaultProvider(input: {
+/** Specko: CoinGecko-backed candle chart is always the default. */
+export function pickDefaultProvider(_input: {
   chain: string;
   address: string;
   symbol?: string | null;
 }): ChartEmbedProvider {
-  return resolveTradingViewSymbol(input) ? 'tradingview' : 'geckoterminal';
+  return 'geckoterminal';
 }

@@ -458,7 +458,7 @@ export class TradeService {
   private async assertTradeEnabled(userId: string, role: string) {
     const enabled = await this.featureFlags.isEnabled(userId, role, TRADE_FLAG);
     if (!enabled) {
-      throw new ForbiddenException('SIC Trade is not enabled for your account.');
+      throw new ForbiddenException('Specko Trade is not enabled for your account.');
     }
   }
   private async ensureSession(userId: string) {
@@ -3373,7 +3373,7 @@ export class TradeService {
     }
     const account = await this.ensureTradingAccount(userId);
     if (account.status !== TradingAccountStatus.ACTIVE) {
-      throw new BadRequestException('Enable SIC Trade before swapping.');
+      throw new BadRequestException('Enable Specko Trade before swapping.');
     }
     const fromWallet = this.walletExact(account, fromChain);
     const toWallet = this.walletExact(account, toChain);

@@ -48,7 +48,7 @@ export class TradeController {
 
   @Get('bootstrap')
 
-  @ApiOperation({ summary: 'SIC Trade bootstrap — session, account, rail snapshot' })
+  @ApiOperation({ summary: 'Specko Trade bootstrap — session, account, rail snapshot' })
 
   async bootstrap(@CurrentUser() user: AuthUser) {
 
@@ -83,7 +83,7 @@ export class TradeController {
 
   @Get('chains')
 
-  @ApiOperation({ summary: 'Chain capability matrix for SIC Trade' })
+  @ApiOperation({ summary: 'Chain capability matrix for Specko Trade' })
 
   async chains(@CurrentUser() user: AuthUser) {
 

@@ -22,13 +22,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const reply = await loadPreview(id);
   const description = reply
     ? reply.content.replace(/\s+/g, ' ').trim().slice(0, 180)
-    : 'A SIC reply.';
+    : 'A Specko reply.';
   return {
-    title: 'SIC reply',
+    title: 'Specko reply',
     description,
     robots: { index: false, follow: false },
     openGraph: {
-      title: 'SIC reply',
+      title: 'Specko reply',
       description,
       siteName: SITE_NAME,
       type: 'article',

@@ -89,7 +89,7 @@ async function bootstrap() {
     .addTag('resolve', 'Search resolver (name → entity)')
     .addTag('investigations', 'Investigation workflows')
     .addTag('convictions', 'Conviction Call-out — wallet-private buy attestations')
-    .addTag('telegram', 'SIC Telegram bot — in-app Conviction call-outs')
+    .addTag('telegram', 'Specko Telegram bot — in-app Conviction call-outs')
     .build();
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);

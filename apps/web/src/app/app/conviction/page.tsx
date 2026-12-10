@@ -1,16 +1,15 @@
-'use client';
+import { Suspense } from 'react';
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-
+import { ConvictionWorkspace } from '@/components/conviction/ConvictionWorkspace';
+import { AppShell } from '@/components/layout/AppShell';
 import { PageLoader } from '@/components/ui/PageLoader';
 
 export default function ConvictionPage() {
-  const router = useRouter();
-
-  useEffect(() => {
-    router.replace('/app/portfolio?mode=conviction');
-  }, [router]);
-
-  return <PageLoader label="Opening portfolio…" />;
+  return (
+    <AppShell>
+      <Suspense fallback={<PageLoader label="Loading Conviction Call-out…" />}>
+        <ConvictionWorkspace />
+      </Suspense>
+    </AppShell>
+  );
 }

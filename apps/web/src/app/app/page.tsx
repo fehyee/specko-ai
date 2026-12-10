@@ -7,6 +7,7 @@ import { Plus, Settings2 } from 'lucide-react';
 import { cn } from '@sic-ai/ui';
 
 import { useAuth } from '@/components/auth/AuthProvider';
+import { DashboardAskPrompt } from '@/components/dashboard/DashboardAskPrompt';
 import { DashboardKpis } from '@/components/dashboard/DashboardKpis';
 import { DashboardLayoutSheet } from '@/components/dashboard/DashboardLayoutSheet';
 import { DashboardSideRail } from '@/components/dashboard/DashboardSideRail';
@@ -77,6 +78,8 @@ export default function DashboardPage() {
             </Link>
           </div>
         </section>
+
+        <DashboardAskPrompt />
 
         {prefs.modules.kpis ? <DashboardKpis /> : null}
         {prefs.modules.smartMoney ? <SmartMoneyDesk /> : null}

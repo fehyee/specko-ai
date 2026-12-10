@@ -49,8 +49,8 @@ const NAV: NavItem[] = [
       })),
       aside: {
         eyebrow: 'Platform',
-        title: 'Product surfaces, one investigation stack',
-        body: 'Move from ask to evidence, graph, wallet intel, News Pulse, tracking, markets, automation, and conviction call-outs without losing context.',
+        title: 'One Specko desk',
+        body: 'Ask, investigate, graph, screener, alerts, and trade — the full multi-chain stack in one workflow.',
         cta: { label: 'Launch Specko AI', href: '/app' },
       },
     },
@@ -98,7 +98,6 @@ const NAV: NavItem[] = [
       },
     },
   },
-  { label: 'Learn', href: '/learn' },
 ];
 
 function Chevron() {
@@ -145,7 +144,7 @@ function NavDropdown({ label, panel }: { label: string; panel: NonNullable<NavIt
       >
         <div
           className={cn(
-            'overflow-hidden border border-sic-border bg-sic-surface/95 shadow-[0_24px_64px_rgba(0,0,0,0.55)] backdrop-blur-xl',
+            'overflow-hidden rounded-2xl border border-sic-border/80 bg-sic-surface/95 shadow-[0_24px_64px_rgba(11,15,14,0.55)] backdrop-blur-xl',
             wide ? 'w-[min(100vw-2rem,560px)]' : 'w-[340px]',
           )}
         >
@@ -289,7 +288,7 @@ export function SiteHeader() {
           className="shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-sic-primary/50"
           onClick={() => setMobileOpen(false)}
         >
-          <BrandMark size={26} density="roomy" />
+          <BrandMark size={34} density="roomy" />
         </Link>
 
         <nav className="ml-2 hidden items-center gap-0.5 lg:flex" aria-label="Primary">
@@ -364,13 +363,6 @@ export function SiteHeader() {
       {mobileOpen ? (
         <div className="border-t border-sic-border bg-sic-surface/95 lg:hidden">
           <nav className="mx-auto flex max-w-[1400px] flex-col gap-1 px-4 py-4 sm:px-6" aria-label="Mobile">
-            <Link
-              href="/learn"
-              className="mb-2 px-2 font-display text-base font-bold tracking-[0.12em] text-sic-primary uppercase"
-              onClick={() => setMobileOpen(false)}
-            >
-              Learn about SIC
-            </Link>
             {NAV.map((item) => (
               <div key={item.label} className="border-b border-sic-border/60 py-2 last:border-b-0">
                 {item.panel ? (

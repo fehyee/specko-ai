@@ -442,7 +442,7 @@ export class OrchestratorService {
       '',
       summary,
       '',
-      'Evidence was collected by SIC (not invented by the model).',
+      'Evidence was collected by Specko (not invented by the model).',
     ];
     if (errors.length) {
       lines.push('', '### Limitations', ...errors.map((error) => `- ${error}`));

@@ -187,7 +187,7 @@ export default function SettingsPage() {
                 {user.username?.trim() ? 'Update public tag' : 'Set public tag'}
               </h3>
               <p className="text-sm text-sic-muted">
-                Your SIC tag (@handle) is what appears on Conviction callouts — never your full name
+                Your Specko tag (@handle) is what appears on Conviction callouts — never your full name
                 or email.
               </p>
               <label className="block">
@@ -412,7 +412,7 @@ function VoiceSettingsSection() {
           <span>
             <span className="block text-sm text-sic-foreground">Auto-speak replies</span>
             <span className="mt-1 block text-xs text-sic-muted">
-              When on, SIC reads the full reply aloud. You can still use the speaker icon per message.
+              When on, Specko reads the full reply aloud. You can still use the speaker icon per message.
             </span>
           </span>
           <input

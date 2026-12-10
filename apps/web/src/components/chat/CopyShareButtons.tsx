@@ -23,7 +23,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
 
 export function CopyShareButtons({
   text,
-  title = 'SIC',
+  title = 'Specko',
   messageId,
   source = 'ask',
   disabled,

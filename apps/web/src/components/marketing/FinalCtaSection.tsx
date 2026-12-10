@@ -7,14 +7,14 @@ import { useState } from 'react';
 import { Button } from '@sic-ai/ui';
 
 import { LaunchProModal } from '@/components/billing/LaunchProModal';
-import { Logo } from '@/components/brand/Logo';
-import { XIcon } from '@/components/icons/XIcon';
 import { WaitlistForm } from '@/components/marketing/WaitlistForm';
 
 /** Public homepage stays on the waitlist. Flip off to show Launch Specko Free Trial and Launch Pro. */
 const WAITLIST_CTA = false;
 
-const X_URL = 'https://x.com/SIC_HQ';
+/** Specko X handle — leave empty until the Specko account exists (never point at SIC_HQ). */
+const X_HANDLE = (process.env.NEXT_PUBLIC_X_HANDLE || '').replace(/^@/, '').trim();
+const X_URL = X_HANDLE ? `https://x.com/${X_HANDLE}` : '';
 
 export function FinalCtaSection() {
   const [proOpen, setProOpen] = useState(false);
@@ -26,18 +26,18 @@ export function FinalCtaSection() {
       aria-labelledby="final-cta-heading"
     >
       <div className="mx-auto w-full max-w-[1400px] px-2 py-6 sm:px-3 lg:px-4 lg:py-8">
-        <div className="relative overflow-hidden border border-sic-border bg-sic-surface">
+        <div className="relative overflow-hidden rounded-2xl border border-sic-border/80 bg-sic-surface/90">
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_80%_at_0%_50%,rgba(189,255,0,0.10),transparent_55%)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_80%_at_0%_50%,rgba(124,255,178,0.14),transparent_55%)]"
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_70%_at_100%_80%,rgba(52,211,153,0.06),transparent_50%)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_70%_at_100%_80%,rgba(240,179,90,0.12),transparent_50%)]"
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-sic-primary/50 via-sic-border to-sic-success/40"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-sic-primary/50 via-sic-border to-[color:var(--sic-accent)]/50"
           />
           {/* eslint-disable-next-line @next/next/no-img-element -- decorative chain mark */}
           <img
@@ -55,35 +55,35 @@ export function FinalCtaSection() {
               <div className="min-w-0">
                 <h2
                   id="final-cta-heading"
-                  className="font-display text-xl leading-tight tracking-wide text-sic-foreground sm:text-2xl"
+                  className="font-display text-xl leading-tight tracking-tight text-sic-foreground sm:text-2xl"
                 >
-                  Stop Searchin, Just Ask Specko
+                  Stop searching. Just ask Specko.
                 </h2>
                 <p className="mt-2 max-w-xl text-sm leading-relaxed text-sic-muted">
-                  Onchain intelligence and automated execution — investigate wallets and tokens, then
-                  trade with autonomous strategies.
+                  Multi-chain investigation desk — Ask, graph, monitor, screen, and trade across
+                  every chain Specko supports.
                 </p>
-                <a
-                  href={X_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group mt-4 inline-flex items-center gap-2.5 text-sic-primary transition-colors hover:text-sic-foreground"
-                  aria-label="Follow SIC on X"
-                >
-                  <span
-                    className="inline-flex h-10 w-10 items-center justify-center border border-sic-primary/50 bg-sic-primary-muted text-sic-primary shadow-[0_0_18px_rgba(189,255,0,0.35)] transition-[box-shadow,border-color] group-hover:border-sic-primary group-hover:shadow-[0_0_28px_rgba(189,255,0,0.55)]"
+                {X_URL ? (
+                  <a
+                    href={X_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group mt-4 inline-flex items-center gap-2.5 text-sic-primary transition-colors hover:text-sic-foreground"
+                    aria-label={`Follow Specko on X (@${X_HANDLE})`}
                   >
-                    <XIcon className="h-4 w-4 drop-shadow-[0_0_8px_rgba(189,255,0,0.95)]" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block font-mono text-[10px] tracking-[0.18em] text-sic-muted uppercase">
-                      Follow on X
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-sic-primary/50 bg-sic-primary-muted text-sic-primary">
+                      <span className="font-mono text-sm font-semibold">𝕏</span>
                     </span>
-                    <span className="font-mono text-sm tracking-wide text-sic-primary group-hover:text-sic-foreground">
-                      @SIC_HQ
+                    <span className="min-w-0">
+                      <span className="block font-mono text-[10px] tracking-[0.18em] text-sic-muted uppercase">
+                        Follow on X
+                      </span>
+                      <span className="font-mono text-sm tracking-wide text-sic-primary group-hover:text-sic-foreground">
+                        @{X_HANDLE}
+                      </span>
                     </span>
-                  </span>
-                </a>
+                  </a>
+                ) : null}
               </div>
             </div>
 
@@ -97,7 +97,7 @@ export function FinalCtaSection() {
             ) : (
               <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center">
                 <Link href="/app" className="w-full sm:w-auto">
-                  <Button type="button" variant="primary" size="md" className="w-full rounded-md sm:w-auto">
+                  <Button type="button" variant="primary" size="md" className="w-full rounded-xl sm:w-auto">
                     Launch Specko Free Trial
                     <ArrowRight className="h-4 w-4" aria-hidden strokeWidth={2} />
                   </Button>
@@ -106,7 +106,7 @@ export function FinalCtaSection() {
                   type="button"
                   variant="secondary"
                   size="md"
-                  className="w-full rounded-md sm:w-auto"
+                  className="w-full rounded-xl border-[color:var(--sic-accent)]/30 sm:w-auto"
                   onClick={() => setProOpen(true)}
                 >
                   Launch Pro
@@ -117,7 +117,7 @@ export function FinalCtaSection() {
         </div>
 
         <p className="mt-6 text-center font-mono text-[10px] tracking-[0.18em] text-sic-muted/70 uppercase">
-          SPECKO AI · LONG TAIL
+          SPECKO AI · MULTI-CHAIN
         </p>
       </div>
 

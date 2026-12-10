@@ -11,12 +11,12 @@ export type FollowUpEntity = {
 export type SuggestedFollowUp = {
   /** Short line shown on the chip */
   label: string;
-  /** Full question sent to SIC — includes the address/ticker */
+  /** Full question sent to Specko — includes the address/ticker */
   send: string;
 };
 
 /**
- * Ask the API to generate 3 proactive follow-ups from the last SIC reply
+ * Ask the API to generate 3 proactive follow-ups from the last Specko reply
  * (no client-side parsing / templates).
  */
 export async function fetchSuggestedFollowUps(input: {

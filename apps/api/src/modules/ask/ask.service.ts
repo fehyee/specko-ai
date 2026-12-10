@@ -173,7 +173,7 @@ export class AskService {
       });
     }
 
-    // Hard stop only for SIC tools engine. Nansen Agent takes the question as-is
+    // Hard stop only for Specko tools engine. Nansen Agent takes the question as-is
     // (including unmarked 0x) so Ask stays a direct research stream.
     const engine = this.resolveEngine();
     if (engine === 'sic') {
@@ -278,69 +278,96 @@ export class AskService {
         return;
       }
 
-      if (!this.agent.isConfigured()) {
-        const fallback =
-          'Ask Specko needs OPENAI_API_KEY configured on the API. Until then I can only acknowledge your message.';
-        write('token', { text: fallback });
-        const assistant = await this.prisma.chatMessage.create({
-          data: {
-            threadId,
-            role: MessageRole.ASSISTANT,
-            content: fallback,
-            metadata: { source: 'template', reason: 'OPENAI_API_KEY missing' },
-          },
+      const threadContext = this.parseThreadContext(thread.context);
+      let sicError: unknown = null;
+
+      if (this.agent.isConfigured()) {
+        try {
+          const result = await this.agent.run({
+            history,
+            threadContext,
+            onEvent: (event) => {
+              if (event.type === 'token') write('token', { text: event.text });
+              else if (event.type === 'clear') write('clear', {});
+              else if (event.type === 'status') write('status', { message: event.message });
+              else if (event.type === 'tool.start')
+                write('tool', { phase: 'start', name: event.name, args: event.args });
+              else if (event.type === 'tool.end') write('tool', { phase: 'end', name: event.name });
+              else if (event.type === 'error') write('error', { message: event.message });
+            },
+          });
+
+          await this.prisma.chatThread.update({
+            where: { id: threadId },
+            data: {
+              context: result.threadContext as Prisma.InputJsonValue,
+              updatedAt: new Date(),
+            },
+          });
+          if (
+            result.threadContext.activeToken ||
+            result.threadContext.activeWallet ||
+            result.threadContext.activeTx
+          ) {
+            write('context', result.threadContext);
+          }
+
+          const assistant = await this.prisma.chatMessage.create({
+            data: {
+              threadId,
+              role: MessageRole.ASSISTANT,
+              content: result.text,
+              metadata: {
+                source: 'openai',
+                model: result.model,
+                tools: result.toolNames,
+                kind: 'ask_chat',
+                engine: 'sic',
+                activeToken: result.threadContext.activeToken ?? null,
+                activeWallet: result.threadContext.activeWallet ?? null,
+                activeTx: result.threadContext.activeTx ?? null,
+              },
+            },
+          });
+          write('assistant_message', assistant);
+          write('done', { ok: true });
+          return;
+        } catch (error) {
+          const raw = error instanceof Error ? error.message : 'Ask Specko failed';
+          if (isPublicAiCooldown(publicAiError(raw))) throw error;
+          sicError = error;
+          this.logger.warn(`SIC ask failed, trying backup: ${raw}`);
+        }
+      } else {
+        this.logger.warn('SIC ask is not configured, trying backup');
+      }
+
+      if (this.nansenAgent.isConfigured()) {
+        write('clear', {});
+        write('status', { message: 'Switching to backup research…' });
+        await this.streamViaNansenAgent({
+          threadId,
+          question,
+          agentMode,
+          priorMessages: history.slice(0, -1),
+          threadContext,
+          write,
+          fallbackFrom: 'sic',
         });
-        write('assistant_message', assistant);
-        write('done', { ok: true });
         return;
       }
 
-      const threadContext = this.parseThreadContext(thread.context);
+      if (sicError) throw sicError;
 
-      const result = await this.agent.run({
-        history,
-        threadContext,
-        onEvent: (event) => {
-          if (event.type === 'token') write('token', { text: event.text });
-          else if (event.type === 'clear') write('clear', {});
-          else if (event.type === 'status') write('status', { message: event.message });
-          else if (event.type === 'tool.start')
-            write('tool', { phase: 'start', name: event.name, args: event.args });
-          else if (event.type === 'tool.end') write('tool', { phase: 'end', name: event.name });
-          else if (event.type === 'error') write('error', { message: event.message });
-        },
-      });
-
-      await this.prisma.chatThread.update({
-        where: { id: threadId },
-        data: {
-          context: result.threadContext as Prisma.InputJsonValue,
-          updatedAt: new Date(),
-        },
-      });
-      if (
-        result.threadContext.activeToken ||
-        result.threadContext.activeWallet ||
-        result.threadContext.activeTx
-      ) {
-        write('context', result.threadContext);
-      }
-
+      const fallback =
+        'Ask Specko needs OPENAI_API_KEY configured on the API. Until then I can only acknowledge your message.';
+      write('token', { text: fallback });
       const assistant = await this.prisma.chatMessage.create({
         data: {
           threadId,
           role: MessageRole.ASSISTANT,
-          content: result.text,
-          metadata: {
-            source: 'openai',
-            model: result.model,
-            tools: result.toolNames,
-            kind: 'ask_chat',
-            engine: 'sic',
-            activeToken: result.threadContext.activeToken ?? null,
-            activeWallet: result.threadContext.activeWallet ?? null,
-            activeTx: result.threadContext.activeTx ?? null,
-          },
+          content: fallback,
+          metadata: { source: 'template', reason: 'OPENAI_API_KEY missing' },
         },
       });
       write('assistant_message', assistant);
@@ -374,6 +401,7 @@ export class AskService {
     priorMessages: Array<{ role: 'USER' | 'ASSISTANT' | 'SYSTEM'; content: string }>;
     threadContext: AskThreadContext & { nansenConversationId?: string | null };
     write: (event: string, data: unknown) => void;
+    fallbackFrom?: 'sic';
   }) {
     if (!this.nansenAgent.isConfigured()) {
       const fallback =
@@ -455,6 +483,7 @@ export class AskService {
           engine: 'nansen',
           agentMode: result.mode,
           tools: result.toolNames,
+          ...(input.fallbackFrom ? { fallbackFrom: input.fallbackFrom } : {}),
           conversationId: result.conversationId,
           followUpContext: prompt !== input.question,
         },
@@ -509,7 +538,7 @@ export class AskService {
     const snippet = prior
       .slice(-6)
       .map((m) => {
-        const role = m.role === 'USER' ? 'User' : 'SIC';
+        const role = m.role === 'USER' ? 'User' : 'Specko';
         const body = m.content.replace(/\s+/g, ' ').trim().slice(0, 1200);
         return `${role}: ${body}`;
       })

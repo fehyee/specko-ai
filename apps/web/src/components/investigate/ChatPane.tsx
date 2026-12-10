@@ -424,7 +424,7 @@ export function ChatPane({
                 <div>
                   <p className="text-sm text-sic-foreground">Resolving & collecting evidence…</p>
                   <p className="mt-1 font-mono text-[11px] text-sic-muted">
-                    Search resolver runs first, then SIC collects evidence. This can take a few seconds.
+                    Search resolver runs first, then Specko collects evidence. This can take a few seconds.
                   </p>
                 </div>
               </div>
@@ -578,7 +578,7 @@ export function ChatPane({
                 >
                   <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                     <p className="font-mono text-[9px] tracking-[0.14em] text-sic-muted uppercase">
-                      {isUser ? 'You' : isSystem ? 'System' : 'SIC'}
+                      {isUser ? 'You' : isSystem ? 'System' : 'Specko'}
                     </p>
                     {!isUser && !isSystem ? (
                       <div className="flex w-full items-center justify-end gap-0.5 sm:w-auto">
@@ -593,7 +593,7 @@ export function ChatPane({
                         />
                         <CopyShareButtons
                           text={message.content}
-                          title="SIC"
+                          title="Specko"
                           messageId={message.id}
                           source="investigate"
                           onError={(msg) => setVoiceError(msg)}
@@ -641,7 +641,7 @@ export function ChatPane({
 
             {awaitingReply && detail ? (
               <div className="mr-auto min-w-0 max-w-[92%] overflow-hidden border border-sic-primary/25 bg-sic-primary-muted/40 px-3 py-2.5">
-                <p className="font-mono text-[9px] tracking-[0.14em] text-sic-muted uppercase">SIC</p>
+                <p className="font-mono text-[9px] tracking-[0.14em] text-sic-muted uppercase">Specko</p>
                 <LoadingGif height={72} className="mt-2" />
                 <p className="mt-2 text-sm text-sic-muted">Thinking about this case…</p>
               </div>

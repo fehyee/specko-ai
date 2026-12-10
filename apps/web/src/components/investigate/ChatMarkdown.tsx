@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import type { ReactNode } from 'react';
@@ -8,6 +9,7 @@ import { cn } from '@sic-ai/ui';
 
 import { enrichChatNodes } from '@/lib/chat-highlights';
 import { looksLikeExplorerValue } from '@/lib/explorer';
+import { rewriteLegacyProductUrls, toSpeckoPath } from '@/lib/product-links';
 
 type ChatMarkdownProps = {
   content: string;
@@ -28,7 +30,8 @@ function withHighlights(
 }
 
 export function ChatMarkdown({ content, className, compact, chain }: ChatMarkdownProps) {
-  const ctx = { chain: chain ?? null, source: content };
+  const safe = rewriteLegacyProductUrls(content);
+  const ctx = { chain: chain ?? null, source: safe };
   return (
     <div
       className={cn(
@@ -98,16 +101,24 @@ export function ChatMarkdown({ content, className, compact, chain }: ChatMarkdow
             ),
             ctx,
           ),
-          a: ({ href, children }) => (
-            <a
-              href={href}
-              target="_blank"
-              rel="noreferrer"
-              className="break-all text-sic-primary underline-offset-2 hover:underline"
-            >
-              {children}
-            </a>
-          ),
+          a: ({ href, children }) => {
+            const next = typeof href === 'string' ? (toSpeckoPath(href) ?? href) : href;
+            const internal =
+              typeof next === 'string' && next.startsWith('/') && !next.startsWith('//');
+            const className = 'break-all text-sic-primary underline-offset-2 hover:underline';
+            if (internal) {
+              return (
+                <Link href={next} className={className}>
+                  {children}
+                </Link>
+              );
+            }
+            return (
+              <a href={next} target="_blank" rel="noreferrer" className={className}>
+                {children}
+              </a>
+            );
+          },
           code: ({ className: codeClass, children }) => {
             const isBlock = Boolean(codeClass?.includes('language-')) || String(children).includes('\n');
             const raw = String(children).replace(/\n$/, '').trim();
@@ -162,7 +173,7 @@ export function ChatMarkdown({ content, className, compact, chain }: ChatMarkdow
           ),
         }}
       >
-        {content}
+        {safe}
       </ReactMarkdown>
     </div>
   );

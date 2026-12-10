@@ -109,7 +109,7 @@ export function ConvictionDisclosureFields({
           Thesis (optional)
           <InfoTip
             label="About thesis"
-            text="Optional 280-character note on why you’re in. Do not paste a wallet or transaction — SIC never publishes those."
+            text="Optional 280-character note on why you’re in. Do not paste a wallet or transaction — Specko never publishes those."
           />
         </span>
         <textarea

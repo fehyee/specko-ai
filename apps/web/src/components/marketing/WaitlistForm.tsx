@@ -52,7 +52,7 @@ export function WaitlistForm({
   if (done) {
     return (
       <p className={cn('text-sm text-sic-foreground', className)}>
-        You&apos;re on the list. We&apos;ll email you when SIC opens.
+        You&apos;re on the list. We&apos;ll email you when Specko opens.
       </p>
     );
   }

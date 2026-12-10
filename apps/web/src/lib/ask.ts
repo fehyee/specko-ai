@@ -7,7 +7,7 @@ const AI_CAPACITY_RE =
   /insufficient[_\s-]?quota|rate[_\s-]?limit|billing|credits?|units?|quota|too many requests|overloaded|capacity|429|402|503|openai/i;
 
 export const AI_COOLDOWN_MESSAGE =
-  'SIC is on a short cooldown — try again in a few seconds.';
+  'Specko is on a short cooldown — try again in a few seconds.';
 
 export function isAiCooldownMessage(message: string | null | undefined): boolean {
   if (!message?.trim()) return false;
@@ -177,7 +177,7 @@ export async function streamAskMessage(
         const until = extractCooldownFromPayload(payload);
         if (until) {
           notifySessionCooldown(until);
-          throw new Error('SIC is cooling down after heavy use. Priority access comes with Pro.');
+          throw new Error('Specko is cooling down after heavy use. Priority access comes with Pro.');
         }
       } catch (error) {
         if (error instanceof Error && error.message.includes('cooling down')) throw error;

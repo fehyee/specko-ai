@@ -50,7 +50,7 @@ export function TelegramConvictionMiniApp() {
     tg?.expand();
     const initData = tg?.initData?.trim() || '';
     if (!initData) {
-      setError('Open this page from the SIC Telegram bot Mini App.');
+      setError('Open this page from the Specko Telegram bot Mini App.');
       setReady(true);
       return;
     }
@@ -157,7 +157,7 @@ export function TelegramConvictionMiniApp() {
         <p className="mt-4 text-sm text-sic-muted">
           Connect Telegram in{' '}
           <a className="text-sic-primary underline-offset-2 hover:underline" href="/app/settings">
-            SIC Settings
+            Specko Settings
           </a>
           , then open the bot again.
         </p>
@@ -171,7 +171,7 @@ export function TelegramConvictionMiniApp() {
         <p className="font-mono text-[10px] tracking-[0.18em] text-sic-primary uppercase">Telegram</p>
         <h1 className="mt-1 font-display text-2xl tracking-wide">Conviction Call-out</h1>
         <p className="mt-1 text-xs text-sic-muted">
-          {handle ? `Publishing as @${handle}` : 'Set a public tag in SIC Settings.'}
+          {handle ? `Publishing as @${handle}` : 'Set a public tag in Specko Settings.'}
         </p>
 
         <div className="mt-4 grid grid-cols-2 border border-sic-border">
@@ -217,7 +217,7 @@ export function TelegramConvictionMiniApp() {
                     value={selected?.id ?? ''}
                     onChange={(e) => setSelected(fills.find((f) => f.id === e.target.value) ?? null)}
                   >
-                    {fills.length === 0 ? <option value="">No SIC buys yet</option> : null}
+                    {fills.length === 0 ? <option value="">No Specko buys yet</option> : null}
                     {fills.map((f) => (
                       <option key={f.id} value={f.id} disabled={f.alreadyCalled}>
                         ${f.tokenSymbol} · {f.chain}
@@ -274,7 +274,7 @@ function MiniSettings({ me, onSaved }: { me: TelegramMe | null; onSaved: () => v
   }, [s]);
 
   if (!s) {
-    return <p className="mt-4 text-sm text-sic-muted">Link Telegram in SIC Settings first.</p>;
+    return <p className="mt-4 text-sm text-sic-muted">Link Telegram in Specko Settings first.</p>;
   }
 
   return (
@@ -319,7 +319,7 @@ function MiniSettings({ me, onSaved }: { me: TelegramMe | null; onSaved: () => v
         {busy ? 'Saving…' : 'Save'}
       </button>
       <p className="text-[11px] text-sic-muted">
-        Destinations, filters, and quiet hours: full editor in SIC Settings on the web.
+        Destinations, filters, and quiet hours: full editor in Specko Settings on the web.
       </p>
     </div>
   );

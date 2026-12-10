@@ -2,20 +2,17 @@
 
 import { cn } from '@sic-ai/ui';
 
-/** Intrinsic size of /loading.gif — keep aspect so it never squashes. */
-const GIF_W = 400;
-const GIF_H = 225;
-
 type PageLoaderProps = {
-  /** Omit or pass empty string for a silent splash (gif only). */
+  /** Omit or pass empty string for a silent splash (spinner only). */
   label?: string | null;
   className?: string;
   /** Full viewport black overlay vs inline mark */
   fullScreen?: boolean;
-  /** Display height in pixels; width follows the gif aspect ratio */
+  /** Display size in pixels (spinner diameter) */
   size?: number;
 };
 
+/** Specko mint spinner — replaces the old SIC interlocking-rings gif. */
 export function LoadingGif({
   height,
   className,
@@ -23,28 +20,22 @@ export function LoadingGif({
   height: number;
   className?: string;
 }) {
+  const size = Math.max(height, 16);
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- animated gif; next/image freezes loops
-    <img
-      src="/loading.gif"
-      alt=""
-      width={GIF_W}
-      height={GIF_H}
-      decoding="async"
+    <span
+      className={cn(
+        'pointer-events-none inline-block shrink-0 rounded-full border-[2.5px] border-sic-primary/25 border-t-sic-primary animate-spin',
+        className,
+      )}
+      style={{ width: size, height: size }}
       aria-hidden
-      className={cn('pointer-events-none select-none object-contain', className)}
-      style={{
-        height,
-        width: 'auto',
-        maxWidth: 'min(92vw, 420px)',
-      }}
     />
   );
 }
 
-/** Pitch-black launch / route splash — centered gif, no copy. */
+/** Pitch-black launch / route splash — centered spinner, no copy. */
 export function SplashScreen({
-  size = 140,
+  size = 40,
   className,
   zClassName = 'z-[9999]',
 }: {
@@ -74,11 +65,11 @@ export function PageLoader({
   fullScreen = true,
   size,
 }: PageLoaderProps) {
-  const gifHeight = Math.max(size ?? (fullScreen ? 120 : 72), 28);
+  const spinnerSize = Math.max(size ?? (fullScreen ? 40 : 28), 16);
   const showLabel = Boolean(label && label.trim());
 
   if (fullScreen && !showLabel) {
-    return <SplashScreen size={gifHeight} className={className} zClassName="z-[200]" />;
+    return <SplashScreen size={spinnerSize} className={className} zClassName="z-[200]" />;
   }
 
   const body = (
@@ -88,7 +79,7 @@ export function PageLoader({
       aria-live="polite"
       aria-label={showLabel ? label! : 'Loading'}
     >
-      <LoadingGif height={gifHeight} />
+      <LoadingGif height={spinnerSize} />
       {showLabel ? (
         <p
           className={cn(

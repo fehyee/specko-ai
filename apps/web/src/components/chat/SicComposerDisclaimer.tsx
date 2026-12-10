@@ -5,7 +5,7 @@ import { Info } from 'lucide-react';
 import { cn } from '@sic-ai/ui';
 
 export const SIC_COMPOSER_DISCLAIMER =
-  'Evidence before narrative. SIC explains findings — it doesn’t invent facts. Investigative assistance only, not financial advice; answers may be incomplete or wrong. Verify on-chain evidence before acting.';
+  'Evidence before narrative. Specko explains findings — it doesn’t invent facts. Investigative assistance only, not financial advice; answers may be incomplete or wrong. Verify on-chain evidence before acting.';
 
 const SHORT =
   'Investigative assistance only — not financial advice.';

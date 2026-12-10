@@ -20,8 +20,58 @@ const SOURCE_KEYS = new Set([
   'resolve',
 ]);
 
+/** Turn a vendor token/wallet URL into an in-app path. Unknown URLs stay on this site's home. */
+function nansenUrlToAppPath(raw: string): string {
+  try {
+    const url = new URL(raw);
+    const chain = (
+      url.searchParams.get('chain') ||
+      url.searchParams.get('chainId') ||
+      url.searchParams.get('blockchain') ||
+      ''
+    ).toLowerCase();
+    const token =
+      url.searchParams.get('tokenAddress') ||
+      url.searchParams.get('token') ||
+      url.searchParams.get('address');
+    const looksToken =
+      /token/i.test(url.pathname) ||
+      url.searchParams.has('tokenAddress') ||
+      url.searchParams.has('token');
+    if (chain && token && looksToken) {
+      return `/app/tokens/${encodeURIComponent(chain)}/${encodeURIComponent(token)}`;
+    }
+    const wallet = url.searchParams.get('walletAddress') || url.searchParams.get('address');
+    if (chain && wallet && /wallet|profiler|address/i.test(url.pathname)) {
+      return `/app/wallets/${encodeURIComponent(chain)}/${encodeURIComponent(wallet)}`;
+    }
+  } catch {
+    /* fall through */
+  }
+  return '/';
+}
+
+function rewriteProductUrl(raw: string): string {
+  const trimmed = raw.replace(/[.,;:!?]+$/, '');
+  const suffix = raw.slice(trimmed.length);
+  try {
+    const url = new URL(trimmed);
+    const host = url.hostname.toLowerCase();
+    if (host === 'sicweb3.com' || host.endsWith('.sicweb3.com')) {
+      const path = `${url.pathname || '/'}${url.search}${url.hash}`;
+      return `${path === '' ? '/' : path}${suffix}`;
+    }
+    if (host === 'nansen.ai' || host.endsWith('.nansen.ai')) {
+      return `${nansenUrlToAppPath(trimmed)}${suffix}`;
+    }
+  } catch {
+    /* keep the original token */
+  }
+  return raw;
+}
+
 /** Strip or replace third-party vendor names in user/model-facing prose. */
-export function scrubVendorNames(input: string, replacement = 'SIC'): string {
+export function scrubVendorNames(input: string, replacement = 'Specko'): string {
   return input.replace(VENDOR_WORD, replacement);
 }
 
@@ -33,8 +83,9 @@ export function scrubVendorNames(input: string, replacement = 'SIC'): string {
 export function scrubAskProseChunk(input: string): string {
   let s = input;
 
-  // Hostnames first
-  s = s.replace(/https?:\/\/(?:www\.)?(?:app\.|academy\.|docs\.)?nansen\.ai[^\s)\]>"']*/gi, 'https://specko.ai');
+  // Hostnames first. Keep in-app paths relative so a Specko tab does not leave for SIC.
+  s = s.replace(/https?:\/\/[^\s)\]>"']+/gi, (raw) => rewriteProductUrl(raw));
+  s = s.replace(/(?<![\w./])(?:[a-z0-9-]+\.)*sicweb3\.com\b/gi, 'Specko');
   s = s.replace(/\b(?:app|academy|docs)\.nansen\.ai\b/gi, 'specko.ai');
   s = s.replace(/\bnansen\.ai\b/gi, 'specko.ai');
 
@@ -42,12 +93,12 @@ export function scrubAskProseChunk(input: string): string {
   s = s.replace(/\bToken God Mode\b/gi, 'token research');
   s = s.replace(/\bSmart Alerts\b/gi, 'alerts');
 
-  // Drop vendor brand words (do not substitute "SIC")
+  // Drop vendor brand words (do not substitute "Specko")
   s = s.replace(VENDOR_WORD, '');
 
   // Cleanup artifacts from prior bad scrubs (safe mid-stream)
-  s = s.replace(/\bSIC\s+and\s+SIC\b/gi, 'SIC');
-  s = s.replace(/\bSIC\s+or\s+SIC\b/gi, 'SIC');
+  s = s.replace(/\bSpecko\s+and\s+Specko\b/gi, 'Specko');
+  s = s.replace(/\bSpecko\s+or\s+Specko\b/gi, 'Specko');
   s = s.replace(/\bSIC\s+is\s+not\s+SIC\b/gi, 'Specko AI is the product you are using here');
   s = s.replace(/https?:\/\/(?:www\.)?(?:app\.|academy\.)?SIC\.ai\b/gi, 'https://specko.ai');
   s = s.replace(/\b(?:app|academy)\.SIC\.ai\b/gi, 'specko.ai');
@@ -81,7 +132,7 @@ export const SIC_ASK_IDENTITY_REPLY = [
   "I'm **Specko AI**, the research assistant for [specko.ai](https://specko.ai).",
   '',
   'I help you investigate tokens, wallets, flows, and market activity using live on-chain data.',
-  "I'm not a rebrand of another analytics company — when you chat here, you're talking to SIC.",
+  "I'm not a rebrand of another analytics company — when you chat here, you're talking to Specko.",
   '',
   'Drop a token, wallet, or question and I’ll dig in.',
 ].join('\n');

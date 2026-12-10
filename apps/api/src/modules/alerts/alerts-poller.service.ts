@@ -11,9 +11,12 @@ export class AlertsPollerService implements OnModuleInit, OnModuleDestroy {
   constructor(private readonly alerts: AlertsService) {}
 
   onModuleInit() {
-    const disabled = process.env.ALERTS_POLLER_ENABLED?.trim().toLowerCase();
-    if (disabled === 'false' || disabled === '0' || disabled === 'off') {
-      this.logger.warn('Alerts poller disabled (ALERTS_POLLER_ENABLED=false)');
+    // Opt-in only — default OFF so Nansen credits are not burned by background Smart Money polls.
+    const enabled = process.env.ALERTS_POLLER_ENABLED?.trim().toLowerCase();
+    if (enabled !== 'true' && enabled !== '1' && enabled !== 'on') {
+      this.logger.warn(
+        'Alerts poller disabled (set ALERTS_POLLER_ENABLED=true to enable)',
+      );
       return;
     }
     const ms = Math.min(

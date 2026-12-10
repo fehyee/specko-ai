@@ -62,7 +62,7 @@ export class CreateConvictionDto {
   tokenName?: string;
 
   @ApiPropertyOptional({
-    description: 'ExecutionOrder UUID or provider order / tx id from a filled SIC buy.',
+    description: 'ExecutionOrder UUID or provider order / tx id from a filled Specko buy.',
   })
   @IsOptional()
   @IsString()

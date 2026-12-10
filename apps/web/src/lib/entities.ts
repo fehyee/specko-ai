@@ -101,6 +101,28 @@ export type TokenProfile = {
   security: unknown;
   marketMeta?: { ok: boolean; data: unknown } | null;
   marketSecurity?: { ok: boolean; data: unknown } | null;
+  coingecko?: {
+    ok: boolean;
+    info: {
+      address: string;
+      name?: string;
+      symbol?: string;
+      imageUrl?: string;
+      decimals?: number;
+      gtScore?: number;
+      holderCount?: number;
+      mintAuthority?: string | null;
+      freezeAuthority?: string | null;
+      attribution: 'CoinGecko';
+    } | null;
+    price: {
+      address: string;
+      usd?: number;
+      change24hPct?: number;
+      attribution: 'CoinGecko';
+    } | null;
+    attribution: 'CoinGecko';
+  } | null;
   fetchedAt: string;
 };
 

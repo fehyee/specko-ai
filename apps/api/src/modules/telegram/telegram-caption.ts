@@ -1,5 +1,5 @@
 const DEFAULT_CAPTION =
-  'Called {symbol} on SIC\nVerified buy by @{handle} · wallet private\n{url}';
+  'Called {symbol} on Specko\nVerified buy by @{handle} · wallet private\n{url}';
 
 export { DEFAULT_CAPTION };
 

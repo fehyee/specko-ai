@@ -175,12 +175,17 @@ const NATIVE_ASK_TOOLS: AskToolDefinition[] = [
     function: {
       name: 'coingecko_solana_megafilter',
       description:
-        'Specko Long Tail: screen Solana pools with CoinGecko megafilter (liquidity + volume). Use for long-tail discovery. Attribute CoinGecko.',
+        'Specko: screen Solana pools with CoinGecko megafilter (liquidity + volume + price change). Use for top gainers, trending screens, and long-tail discovery. Attribute CoinGecko.',
       parameters: {
         type: 'object',
         properties: {
           minReserveUsd: { type: 'number', description: 'Minimum pool reserve USD (default 5000)' },
           minVolumeUsd24h: { type: 'number', description: 'Minimum 24h volume USD (default 1000)' },
+          sort: {
+            type: 'string',
+            description:
+              'Sort key, e.g. h24_volume_usd_desc, h24_price_change_percentage_desc, pool_created_at_desc',
+          },
           limit: { type: 'number', description: 'Max rows (default 15)' },
         },
       },
@@ -273,7 +278,7 @@ const NATIVE_ASK_TOOLS: AskToolDefinition[] = [
     function: {
       name: 'sic_token_window_stats',
       description:
-        'Windowed token trading stats computed by SIC: mean/median buy & sell USD, buy vs sell volume %, sampled volume, buyer/seller counts, plus provider spot volume for the nearest supported timeframe. Use for "average buy", "average sell", "% buy vs sell", "volume in last X hours/days", custom periods. Pass lookbackMinutes, lookbackHours, lookbackDays, or dateFrom/dateTo. Default recent = 7 days. Always narrate summary + window (requested vs effective) — never invent maths. Prefer activeToken when set.',
+        'Windowed token trading stats computed by Specko: mean/median buy & sell USD, buy vs sell volume %, sampled volume, buyer/seller counts, plus provider spot volume for the nearest supported timeframe. Use for "average buy", "average sell", "% buy vs sell", "volume in last X hours/days", custom periods. Pass lookbackMinutes, lookbackHours, lookbackDays, or dateFrom/dateTo. Default recent = 7 days. Always narrate summary + window (requested vs effective) — never invent maths. Prefer activeToken when set.',
       parameters: {
         type: 'object',
         properties: {
@@ -382,7 +387,7 @@ const NATIVE_ASK_TOOLS: AskToolDefinition[] = [
     function: {
       name: 'sic_token_search',
       description:
-        'Search tokens by name/ticker across SIC resolve feeds. Use when nansen_search returns nothing.',
+        'Search tokens by name/ticker across Specko resolve feeds. Use when nansen_search returns nothing.',
       parameters: {
         type: 'object',
         properties: {
@@ -455,7 +460,7 @@ const NATIVE_ASK_TOOLS: AskToolDefinition[] = [
     function: {
       name: 'sic_open_chart',
       description:
-        'Open the interactive token price chart in the SIC console UI. Use when the user asks to open, show, or view a chart for a token. Prefer activeToken when they say "this token" / "the chart".',
+        'Open the interactive token price chart in the Specko console UI. Use when the user asks to open, show, or view a chart for a token. Prefer activeToken when they say "this token" / "the chart".',
       parameters: {
         type: 'object',
         properties: {
@@ -478,7 +483,7 @@ const NATIVE_ASK_TOOLS: AskToolDefinition[] = [
   },
 ];
 
-/** Native SIC tools + full Nansen catalog + full GMGN market-data catalog */
+/** Native Specko tools + full Nansen catalog + full GMGN market-data catalog */
 export const ASK_TOOLS: AskToolDefinition[] = [
   ...NATIVE_ASK_TOOLS,
   ...(nansenCatalogAsOpenAiTools() as AskToolDefinition[]),
@@ -835,6 +840,7 @@ export class AskToolsService {
               typeof args.minReserveUsd === 'number' ? args.minReserveUsd : undefined,
             minVolumeUsd24h:
               typeof args.minVolumeUsd24h === 'number' ? args.minVolumeUsd24h : undefined,
+            sort: typeof args.sort === 'string' ? args.sort : undefined,
             limit: typeof args.limit === 'number' ? args.limit : undefined,
           });
           return {
@@ -842,7 +848,7 @@ export class AskToolsService {
               attribution: 'CoinGecko',
               network: 'solana',
               pools: pools.normalized,
-              note: 'Solana megafilter (CoinGecko) — Specko Long Tail screener',
+              note: 'Solana megafilter (CoinGecko) — Specko screener',
             }),
           };
         }
@@ -874,10 +880,46 @@ export class AskToolsService {
             userText: threadContext?.lastUserText,
             trustChainArg: true,
           });
+          const chain = moversHint.ok ? moversHint.chain : 'ethereum';
+          const side = args.side === 'losers' ? 'losers' : 'gainers';
+          const limit = typeof args.limit === 'number' ? args.limit : 15;
+
+          // Solana movers: CoinGecko Pro megafilter is primary for Specko.
+          if (
+            this.coingecko.isConfigured() &&
+            (chain === 'solana' || chain === 'sol')
+          ) {
+            const pools = await this.coingecko.getSolanaMegafilter({
+              sort:
+                side === 'losers'
+                  ? 'h24_price_change_percentage_asc'
+                  : 'h24_price_change_percentage_desc',
+              limit,
+            });
+            return {
+              result: clipJson({
+                attribution: 'CoinGecko',
+                chain: 'solana',
+                side,
+                items: pools.normalized.map((row) => ({
+                  chain: 'solana',
+                  address: row.baseTokenAddress,
+                  symbol: row.baseTokenSymbol,
+                  name: row.name,
+                  priceUsd: row.priceUsd,
+                  priceChangePct24h: row.priceChangePct24h,
+                  volumeUsd24h: row.volumeUsd24h,
+                  liquidityUsd: row.reserveUsd,
+                })),
+                note: 'Solana movers via CoinGecko megafilter',
+              }),
+            };
+          }
+
           const result = await this.capabilities.tokenMovers({
-            chain: moversHint.ok ? moversHint.chain : 'ethereum',
-            side: args.side === 'losers' ? 'losers' : 'gainers',
-            limit: typeof args.limit === 'number' ? args.limit : undefined,
+            chain,
+            side,
+            limit,
           });
           return { result: clipJson(result, 12_000) };
         }

@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { CapabilityRouterService } from '../capabilities/capability-router.service';
 import { ChartOhlcvService } from '../providers/chart-ohlcv/chart-ohlcv.service';
+import { CoingeckoService } from '../providers/coingecko/coingecko.service';
 import { toGmgnChain } from '../providers/gmgn/gmgn-chains';
 import { GmgnService, type GmgnRankItem } from '../providers/gmgn/gmgn.service';
 import { GoPlusService } from '../providers/goplus/goplus.service';
@@ -58,7 +59,7 @@ export type ScreenerRow = {
   devSegmentRug: number | null;
   devSegmentGraduated: number | null;
   devSegmentDead: number | null;
-  source: 'rank' | 'screener';
+  source: 'rank' | 'screener' | 'coingecko';
 };
 
 const GOPLUS_CHAIN: Record<string, string> = {
@@ -126,15 +127,36 @@ export class EntitiesService {
     private readonly goPlus: GoPlusService,
     private readonly capabilities: CapabilityRouterService,
     private readonly chartOhlcv: ChartOhlcvService,
+    private readonly coingecko: CoingeckoService,
   ) {}
 
   async screenTokens(input: Record<string, unknown>) {
-    // Board uses paid Nansen screener only. GMGN market-rank + per-row enrichment
-    // burns free-tier rate limits and leaves empty Whales/Smart/Dev columns.
+    const chainsRaw = Array.isArray(input.chains)
+      ? input.chains.map((c) => String(c).toLowerCase())
+      : ['solana'];
+    const chains = [...new Set(chainsRaw.filter(Boolean))];
+    const prefersCoingecko =
+      this.coingecko.isConfigured() &&
+      (chains.length === 0 ||
+        chains.every((c) => c === 'solana' || c === 'sol') ||
+        (chains.length === 1 && Boolean(this.coingeckoNetwork(chains[0]!))));
+
+    // Specko: CoinGecko Pro megafilter is primary for Solana (and single-network onchain boards).
+    if (prefersCoingecko && chains.some((c) => c === 'solana' || c === 'sol' || this.coingeckoNetwork(c))) {
+      const network = chains.find((c) => c === 'solana' || c === 'sol')
+        ? 'solana'
+        : chains[0]!;
+      return this.screenTokensFromCoingecko(network, input);
+    }
+
     if (!this.nansen.isConfigured()) {
+      // Fall back to CoinGecko Solana if Nansen is down.
+      if (this.coingecko.isConfigured()) {
+        return this.screenTokensFromCoingecko('solana', input);
+      }
       return {
         ok: false as const,
-        error: 'Nansen is not configured',
+        error: 'Screener providers are not configured',
         status: 0,
         items: [] as ScreenerRow[],
         pagination: null,
@@ -144,6 +166,12 @@ export class EntitiesService {
 
     const result = await this.nansen.call('nansen_token_screener', input, {});
     if (!result.ok) {
+      if (this.coingecko.isConfigured()) {
+        return this.screenTokensFromCoingecko(
+          chains.find((c) => c === 'solana' || c === 'sol') ? 'solana' : chains[0] ?? 'solana',
+          input,
+        );
+      }
       return {
         ok: false as const,
         error: result.error || `Screener failed (${result.status})`,
@@ -168,6 +196,163 @@ export class EntitiesService {
       pagination: raw?.pagination ?? null,
       fetchedAt: new Date().toISOString(),
       note: 'Live Nansen screener — only columns with data are shown.',
+    };
+  }
+
+  private coingeckoNetwork(chain: string): string | null {
+    const key = chain.trim().toLowerCase();
+    const map: Record<string, string> = {
+      solana: 'solana',
+      sol: 'solana',
+      ethereum: 'eth',
+      eth: 'eth',
+      base: 'base',
+      bsc: 'bsc',
+      binance: 'bsc',
+      arbitrum: 'arbitrum',
+      polygon: 'polygon_pos',
+    };
+    return map[key] ?? null;
+  }
+
+  private async screenTokensFromCoingecko(chain: string, input: Record<string, unknown>) {
+    const network = this.coingeckoNetwork(chain) ?? 'solana';
+    const limit = Math.min(Math.max(Number(input.limit) || 30, 1), 50);
+    const orderBy = String(input.orderBy ?? 'volume').toLowerCase();
+    const direction = String(input.orderDirection ?? 'DESC').toUpperCase() === 'ASC' ? 'asc' : 'desc';
+    const sort = this.mapCoingeckoSort(orderBy, direction);
+
+    const result = await this.coingecko.getOnchainMegafilter({
+      network,
+      sort,
+      limit,
+      minReserveUsd: 5_000,
+      minVolumeUsd24h: orderBy.includes('age') || orderBy.includes('new') ? 100 : 1_000,
+    });
+
+    const chainLabel =
+      network === 'solana' ? 'solana' : network === 'eth' ? 'ethereum' : network === 'polygon_pos' ? 'polygon' : network;
+
+    const items = result.normalized
+      .filter((row) => row.baseTokenAddress)
+      .map((row) => this.normalizeCoingeckoScreenerRow(chainLabel, row));
+
+    if (!items.length) {
+      return {
+        ok: false as const,
+        error: 'CoinGecko megafilter returned no pools',
+        status: 0,
+        items: [] as ScreenerRow[],
+        pagination: null,
+        fetchedAt: new Date().toISOString(),
+      };
+    }
+
+    return {
+      ok: true as const,
+      items,
+      pagination: null,
+      fetchedAt: new Date().toISOString(),
+      note: 'CoinGecko Pro onchain megafilter — Specko screener.',
+    };
+  }
+
+  private mapCoingeckoSort(orderBy: string, direction: 'asc' | 'desc'): string {
+    const desc = direction === 'desc';
+    if (orderBy.includes('price_change') || orderBy.includes('gainer')) {
+      return desc ? 'h24_price_change_percentage_desc' : 'h24_price_change_percentage_asc';
+    }
+    if (orderBy.includes('age') || orderBy.includes('new')) {
+      return desc ? 'pool_created_at_desc' : 'pool_created_at_asc';
+    }
+    if (orderBy.includes('market_cap') || orderBy.includes('fdv')) {
+      return desc ? 'fdv_usd_desc' : 'fdv_usd_asc';
+    }
+    if (orderBy.includes('liquidity') || orderBy.includes('reserve')) {
+      return desc ? 'reserve_in_usd_desc' : 'reserve_in_usd_asc';
+    }
+    return desc ? 'h24_volume_usd_desc' : 'h24_volume_usd_asc';
+  }
+
+  private normalizeCoingeckoScreenerRow(
+    chain: string,
+    row: {
+      name?: string;
+      baseTokenAddress?: string;
+      baseTokenSymbol?: string;
+      priceUsd?: number;
+      marketCapUsd?: number;
+      fdvUsd?: number;
+      volumeUsd24h?: number;
+      reserveUsd?: number;
+      priceChangePct5m?: number;
+      priceChangePct1h?: number;
+      priceChangePct6h?: number;
+      priceChangePct24h?: number;
+      buys1h?: number;
+      sells1h?: number;
+      traders1h?: number;
+      poolCreatedAt?: string;
+      dex?: string;
+    },
+  ): ScreenerRow {
+    const ageDays = row.poolCreatedAt
+      ? sanitizeTokenAgeDays(Date.parse(row.poolCreatedAt) / 1000)
+      : null;
+    const change24 = row.priceChangePct24h ?? null;
+    return {
+      chain,
+      address: row.baseTokenAddress ?? '',
+      symbol: row.baseTokenSymbol ?? '—',
+      name: row.name ?? null,
+      logoUrl: null,
+      marketCapUsd: row.marketCapUsd ?? null,
+      liquidityUsd: row.reserveUsd ?? null,
+      priceUsd: row.priceUsd ?? null,
+      priceChangePct: change24,
+      priceChangePct5m: row.priceChangePct5m ?? null,
+      priceChangePct1h: row.priceChangePct1h ?? null,
+      priceChangePct6h: row.priceChangePct6h ?? null,
+      priceChangePct24h: change24,
+      volumeUsd: row.volumeUsd24h ?? null,
+      buyVolumeUsd: null,
+      sellVolumeUsd: null,
+      netflowUsd: null,
+      traders: row.traders1h ?? null,
+      buyers: null,
+      sellers: null,
+      swaps:
+        row.buys1h != null || row.sells1h != null
+          ? (row.buys1h ?? 0) + (row.sells1h ?? 0)
+          : null,
+      buys: row.buys1h ?? null,
+      sells: row.sells1h ?? null,
+      holders: null,
+      smartMoneyCount: null,
+      kolCount: null,
+      whaleCount: null,
+      specialEntityCount: null,
+      fdvUsd: row.fdvUsd ?? null,
+      tokenAgeDays: ageDays,
+      exchange: row.dex ?? null,
+      launchpad: null,
+      isHoneypot: null,
+      isWashTrading: null,
+      rugRatio: null,
+      renounced: null,
+      top10HolderRate: null,
+      creatorAddress: null,
+      creatorClose: null,
+      launchpadStatus: null,
+      devRecord: null,
+      devCreatedCount: null,
+      devGraduatedCount: null,
+      devGraduationRate: null,
+      devDumpRate: null,
+      devSegmentRug: null,
+      devSegmentGraduated: null,
+      devSegmentDead: null,
+      source: 'coingecko',
     };
   }
 
@@ -368,7 +553,8 @@ export class EntitiesService {
     const chainId = chain.trim().toLowerCase();
     const date = this.resolveDateRange(range, 1);
     const ctx = { activeToken: { address, chain: chainId } };
-    const [info, flows, holdersCap, whoBought, tradersCap, gmgnInfo, gmgnSecurity] =
+    const isSolana = chainId === 'solana' || chainId === 'sol';
+    const [info, flows, holdersCap, whoBought, tradersCap, gmgnInfo, gmgnSecurity, coingeckoBundle] =
       await Promise.all([
         this.nansen.call('nansen_token_info', { timeframe: '1d' }, ctx),
         this.nansen.call('nansen_token_flow_intelligence', { timeframe: '1d' }, ctx),
@@ -393,6 +579,17 @@ export class EntitiesService {
         this.gmgn.isConfigured()
           ? this.gmgn.getTokenSecurity(chainId, address)
           : Promise.resolve({ ok: false as const, data: null, error: 'not configured' }),
+        isSolana && this.coingecko.isConfigured()
+          ? Promise.all([
+              this.coingecko.getSolanaTokenInfo(address),
+              this.coingecko.getSolanaTokenPrice(address),
+            ]).then(([tokenInfo, price]) => ({
+              ok: Boolean(tokenInfo.normalized || price.normalized),
+              info: tokenInfo.normalized,
+              price: price.normalized,
+              attribution: 'CoinGecko' as const,
+            }))
+          : Promise.resolve(null),
       ]);
 
     let security: unknown = null;
@@ -414,6 +611,7 @@ export class EntitiesService {
     const symbol =
       this.extractSymbol(info.data) ??
       this.extractSymbol(gmgnInfo.ok ? gmgnInfo.data : null) ??
+      (typeof coingeckoBundle?.info?.symbol === 'string' ? coingeckoBundle.info.symbol : null) ??
       null;
     const holdersPayload =
       holdersCap.ok && holdersCap.data
@@ -463,6 +661,7 @@ export class EntitiesService {
       security,
       marketMeta: gmgnInfo.ok ? { ok: true, data: gmgnInfo.data } : null,
       marketSecurity: gmgnSecurity.ok ? { ok: true, data: gmgnSecurity.data } : null,
+      coingecko: coingeckoBundle,
       fetchedAt: new Date().toISOString(),
     };
   }

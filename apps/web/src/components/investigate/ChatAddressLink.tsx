@@ -99,7 +99,7 @@ export function ChatAddressLink({ address, label, chain, nearbyText, className }
         ref={triggerRef}
         type="button"
         className={cn(className, 'cursor-pointer')}
-        title="Open in SIC"
+        title="Open in Specko"
         aria-expanded={open}
         aria-haspopup="menu"
         onPointerEnter={showSoon}

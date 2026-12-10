@@ -5,18 +5,21 @@ export const SITE_URL = (
 export const SITE_NAME = 'Specko AI';
 
 /** Primary product slogan — used in SEO, OG, and marketing. */
-export const SITE_SLOGAN = 'Inspect the long tail of Solana markets';
+export const SITE_SLOGAN = 'Stop searching. Just ask.';
 
 export const SITE_DESCRIPTION =
-  'Specko AI — CoinGecko-grounded agent for Solana long-tail research. Inspect mints, pools, and wallets with attributed market data.';
+  'Specko AI — multi-chain onchain intelligence and automated execution. Investigate wallets, tokens, and contracts across Ethereum, Solana, Base, Arbitrum, BNB, and more — with CoinGecko-grounded market data when you need it.';
 
 export const SITE_KEYWORDS = [
   'Specko AI',
-  'CoinGecko',
-  'Solana',
-  'long tail',
   'onchain intelligence',
-  'crypto AI agent',
-  'token screener',
   'Web3 AI',
+  'crypto investigation',
+  'wallet analysis',
+  'token screener',
+  'multi-chain',
+  'Ethereum',
+  'Solana',
+  'CoinGecko',
+  'smart money',
 ];

@@ -169,7 +169,7 @@ export function convictionShareText(
   card: Pick<PublicConviction, 'token' | 'handle' | 'priceUsd' | 'marketCapUsd'>,
 ): string {
   const bits = [
-    `Called $${card.token.symbol} on SIC`,
+    `Called $${card.token.symbol} on Specko`,
     `Verified buy by @${card.handle}`,
   ];
   if (card.priceUsd != null && Number.isFinite(card.priceUsd)) {

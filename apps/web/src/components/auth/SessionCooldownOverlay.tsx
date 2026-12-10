@@ -80,7 +80,7 @@ export function SessionCooldownOverlay() {
           Cooling down
         </p>
         <p id="sic-cooldown-desc" className="mt-2 text-sm leading-relaxed text-sic-muted">
-          Too much activity in a short window. SIC will unlock automatically — a subscription grants
+          Too much activity in a short window. Specko will unlock automatically — a subscription grants
           priority access.
         </p>
         <p className="mt-5 font-mono text-3xl tracking-wider text-sic-primary tabular-nums">

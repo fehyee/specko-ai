@@ -6,6 +6,7 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Button, cn } from '@sic-ai/ui';
 
 import { useAuth } from '@/components/auth/AuthProvider';
+import { BrandMark } from '@/components/brand/Logo';
 import { MarketingTypeOut } from '@/components/marketing/MarketingTypeOut';
 import Link from 'next/link';
 import { TYPEWRITER_ENABLED } from '@/lib/typewriter';
@@ -27,14 +28,14 @@ import {
 } from '@/lib/classify-target';
 
 const EXAMPLES = [
-  { label: 'Hottest tokens on Robinhood' },
-  { label: 'Top Gainers on Robinhood' },
+  { label: 'Trending Solana pools right now' },
   { label: 'Top Gainers on Solana' },
+  { label: 'Screen Solana pools by liquidity and volume' },
   { label: 'Top Gainers on Ethereum' },
-  { label: 'Top Losers on Solana' },
+  { label: 'Hottest tokens on Robinhood' },
 ] as const;
 
-const DEMO_QUERY = 'Hottest tokens on Robinhood';
+const DEMO_QUERY = 'Trending Solana pools right now';
 
 type DemoPhase = 'idle' | 'typing' | 'waiting' | 'aiming' | 'clicking' | 'done';
 
@@ -610,33 +611,24 @@ export function InvestigateSection() {
       />
 
       <div>
-        {/* <p className="font-mono text-[10px] tracking-[0.22em] text-sic-primary uppercase">
-          <MarketingTypeOut text="Investigate" speed={80} />
-        </p> */}
-        <h2 className="mt-2 max-w-xl font-display text-2xl leading-tight tracking-wide text-sic-foreground sm:text-3xl">
-          <MarketingTypeOut text="SIC Web3 Intelligence." speed={60} delayMs={300} />
-          <span className="block text-sic-muted">
-            <MarketingTypeOut
-              text="Onchain intelligence and automated execution."
-              speed={40}
-              delayMs={700}
-            />
-          </span>
-          <span className="mt-1 block text-sic-foreground">
-            <MarketingTypeOut text="Stop searching. Just ask." speed={40} delayMs={1600} />
-          </span>
+        <BrandMark size={56} density="roomy" className="mb-5" />
+        <p className="font-mono text-[10px] tracking-[0.2em] text-[color:var(--sic-accent)] uppercase">
+          Long Tail · Multi-chain
+        </p>
+        <h2 className="mt-2 max-w-xl font-display text-3xl leading-tight tracking-tight text-sic-foreground sm:text-4xl">
+          <MarketingTypeOut text="Stop searching. Just ask." speed={50} delayMs={200} />
         </h2>
-        <p className="mt-3 max-w-lg text-sm leading-relaxed text-sic-muted">
+        <p className="mt-3 max-w-lg text-sm leading-relaxed text-sic-muted sm:text-base">
           <MarketingTypeOut
-            text="Just Paste SIC a Contract, Token, ENS, Wallet Address or Question and SIC takes it from there."
-            speed={20}
-            delayMs={2200}
+            text="Paste a wallet, mint, or question — Specko investigates across every chain we support."
+            speed={18}
+            delayMs={900}
           />
         </p>
 
         <form onSubmit={onSubmit} className="mt-5">
           <div className="sic-investigate-field">
-            <div className="sic-investigate-field-inner flex flex-col gap-2 bg-sic-surface/70 p-1.5 sm:flex-row sm:items-center">
+            <div className="sic-investigate-field-inner flex flex-col gap-2 rounded-2xl border border-sic-border/80 bg-sic-surface/80 p-1.5 shadow-[0_20px_60px_rgba(11,15,14,0.35)] sm:flex-row sm:items-center">
               <label className="sr-only" htmlFor="investigate-query">
                 Investigation query
               </label>

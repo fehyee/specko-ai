@@ -18,6 +18,7 @@ import { XIcon } from '@/components/icons/XIcon';
 import { AppShell } from '@/components/layout/AppShell';
 import { CopyAddressButton } from '@/components/ui/CopyAddressButton';
 import { PageLoader } from '@/components/ui/PageLoader';
+import { toSpeckoPath } from '@/lib/product-links';
 import { publicDataNote } from '@/lib/public-copy';
 import {
   fetchTokenProfile,
@@ -140,9 +141,8 @@ function TokenInfoView({ data }: { data: unknown }) {
           <div className="mt-2 flex flex-wrap gap-2">
             {website ? (
               <a
-                href={website}
-                target="_blank"
-                rel="noreferrer"
+                href={toSpeckoPath(website) ?? website}
+                {...(toSpeckoPath(website) ? {} : { target: '_blank', rel: 'noreferrer' })}
                 className="inline-flex items-center gap-1.5 font-mono text-[10px] text-sic-primary uppercase hover:underline"
               >
                 <Globe className="size-3.5 shrink-0" aria-hidden />
@@ -630,6 +630,11 @@ export default function TokenProfilePage() {
           </header>
 
           <div className="grid gap-4 lg:grid-cols-2">
+            {profile.coingecko?.ok ? (
+              <Section title="CoinGecko onchain" ok>
+                <CoingeckoTokenPanel data={profile.coingecko} />
+              </Section>
+            ) : null}
             <Section title="Token info" ok={profile.info.ok} error={profile.info.error}>
               <TokenInfoView data={profile.info.data} />
             </Section>
@@ -668,6 +673,53 @@ export default function TokenProfilePage() {
         </div>
       ) : null}
     </AppShell>
+  );
+}
+
+function CoingeckoTokenPanel({
+  data,
+}: {
+  data: NonNullable<TokenProfile['coingecko']>;
+}) {
+  const info = data.info;
+  const price = data.price;
+  const change = price?.change24hPct;
+  return (
+    <div className="space-y-3">
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Metric label="Name" value={info?.name ?? '—'} />
+        <Metric label="Symbol" value={info?.symbol ?? '—'} />
+        <Metric
+          label="Price"
+          value={
+            price?.usd != null
+              ? `$${price.usd.toLocaleString(undefined, { maximumFractionDigits: 8 })}`
+              : '—'
+          }
+        />
+        <Metric
+          label="24h"
+          value={
+            change == null || !Number.isFinite(change)
+              ? '—'
+              : `${change > 0 ? '+' : ''}${change.toFixed(2)}%`
+          }
+        />
+        <Metric
+          label="Holders"
+          value={info?.holderCount != null ? info.holderCount.toLocaleString() : '—'}
+        />
+        <Metric
+          label="GT score"
+          value={info?.gtScore != null ? info.gtScore.toFixed(1) : '—'}
+        />
+      </div>
+      <p className="font-mono text-[10px] text-sic-muted">
+        Mint auth {info?.mintAuthority ? shortAddress(info.mintAuthority) : 'revoked / none'} · Freeze{' '}
+        {info?.freezeAuthority ? shortAddress(info.freezeAuthority) : 'revoked / none'} · Data ©
+        CoinGecko
+      </p>
+    </div>
   );
 }
 

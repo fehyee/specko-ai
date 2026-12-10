@@ -250,13 +250,13 @@ export function TradeWorkspace({ desk: forcedDesk }: { desk?: TradeDesk } = {}) 
   }
 
   if (flagLoading) {
-    return <PageLoader label="Loading SIC Trade…" />;
+    return <PageLoader label="Loading Specko Trade…" />;
   }
 
   if (!tradeFlag) {
     return (
       <div className="flex h-full min-h-0 flex-col items-center justify-center px-6 text-center">
-        <p className="font-display text-xl tracking-wide text-sic-foreground">SIC Trade</p>
+        <p className="font-display text-xl tracking-wide text-sic-foreground">Specko Trade</p>
         <p className="mt-2 max-w-md text-sm text-sic-muted">
           Trade execution is not enabled for your account yet. An admin can turn on the{' '}
           <span className="font-mono text-sic-primary">trade_execution</span> feature flag.
@@ -271,7 +271,7 @@ export function TradeWorkspace({ desk: forcedDesk }: { desk?: TradeDesk } = {}) 
   const aiErrorMessage = bootstrapQuery.isError
     ? bootstrapQuery.error instanceof Error
       ? bootstrapQuery.error.message
-      : 'Failed to load SIC Trade'
+      : 'Failed to load Specko Trade'
     : null;
 
   return (
@@ -284,7 +284,7 @@ export function TradeWorkspace({ desk: forcedDesk }: { desk?: TradeDesk } = {}) 
               Execution
             </p>
             <h1 className="truncate font-display text-sm tracking-wide text-sic-foreground sm:text-lg">
-              {desk === 'swap' ? 'Swap' : 'SIC Trade'}
+              {desk === 'swap' ? 'Swap' : 'Specko Trade'}
             </h1>
           </div>
           {forcedDesk ? null : (
@@ -335,7 +335,7 @@ export function TradeWorkspace({ desk: forcedDesk }: { desk?: TradeDesk } = {}) 
           </div>
         ) : (
           <p className="font-mono text-[10px] tracking-[0.16em] text-sic-muted uppercase">
-            SIC custody · no wallet connect
+            Specko custody · no wallet connect
           </p>
         )}
       </div>
@@ -357,7 +357,7 @@ export function TradeWorkspace({ desk: forcedDesk }: { desk?: TradeDesk } = {}) 
 
       {(desk === 'ai' || (desk === 'swap' && !bootstrap)) && aiErrorMessage ? (
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-6 text-center">
-          <p className="font-display text-xl tracking-wide text-sic-foreground">SIC Trade</p>
+          <p className="font-display text-xl tracking-wide text-sic-foreground">Specko Trade</p>
           <p className="mt-2 max-w-md text-sm text-sic-danger">{aiErrorMessage}</p>
           <p className="mt-2 max-w-md text-xs text-sic-muted">
             Check that the API is running on port 4000 and you are logged into the same environment
@@ -376,7 +376,7 @@ export function TradeWorkspace({ desk: forcedDesk }: { desk?: TradeDesk } = {}) 
 
       {desk === 'ai' && !aiErrorMessage && !bootstrap ? (
         <div className="flex min-h-0 flex-1 items-center justify-center">
-          <PageLoader fullScreen={false} label="Loading SIC Trade" size={120} />
+          <PageLoader fullScreen={false} label="Loading Specko Trade" size={120} />
         </div>
       ) : null}
 
@@ -399,7 +399,7 @@ export function TradeWorkspace({ desk: forcedDesk }: { desk?: TradeDesk } = {}) 
               <div className="mr-auto min-w-0 max-w-[92%] px-4 pb-3">
                 <div className="overflow-hidden border border-sic-primary/25 bg-sic-primary-muted/30 px-3 py-2.5">
                   <p className="font-mono text-[9px] tracking-[0.14em] text-sic-muted uppercase">
-                    SIC
+                    Specko
                   </p>
                   <LoadingGif height={72} className="mt-2" />
                   <p className="mt-2 text-sm text-sic-muted">Processing…</p>

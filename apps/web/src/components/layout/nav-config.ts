@@ -1,20 +1,23 @@
 import type { ComponentType, SVGProps } from 'react';
 import {
+  ArrowLeftRight,
   Bell,
-  BookOpen,
   Flag,
   LayoutDashboard,
+  Repeat,
   Settings,
   Sparkles,
   Star,
+  Wallet,
 } from 'lucide-react';
 
 import {
   AiChatIcon,
+  AutoTradingIcon,
   GraphMapsIcon,
   InvestigateIcon,
-  NewsPulseIcon,
   PortfolioIcon,
+  ScreenerIcon,
 } from '@/components/icons/product-icons';
 
 type NavIcon = ComponentType<SVGProps<SVGSVGElement>>;
@@ -68,10 +71,6 @@ export const APP_NAV_BLOCKS: AppNavBlock[] = [
   },
   {
     kind: 'item',
-    item: { href: '/app/social', label: 'News Pulse', mobileLabel: 'News Pulse', icon: NewsPulseIcon, mobile: true },
-  },
-  {
-    kind: 'item',
     item: {
       href: '/app/investigations',
       label: 'Investigate',
@@ -79,14 +78,50 @@ export const APP_NAV_BLOCKS: AppNavBlock[] = [
     },
   },
   {
+    kind: 'section',
+    section: {
+      id: 'portfolio',
+      label: 'Portfolio',
+      icon: PortfolioIcon,
+      items: [
+        {
+          href: '/app/portfolio',
+          label: 'Trade',
+          fullLabel: 'Specko Trade',
+          icon: ArrowLeftRight,
+          featureKey: 'trade_execution',
+          mobile: true,
+          mobileLabel: 'Portfolio',
+        },
+        {
+          href: '/app/portfolio?mode=swap',
+          label: 'Swap',
+          icon: Repeat,
+          featureKey: 'trade_execution',
+        },
+        {
+          href: '/app/portfolio?mode=auto',
+          label: 'Auto Trade',
+          icon: AutoTradingIcon,
+          featureKey: 'trade_execution',
+        },
+      ],
+    },
+  },
+  {
     kind: 'item',
     item: {
-      href: '/app/portfolio',
-      label: 'Portfolio',
-      mobileLabel: 'Portfolio',
-      icon: PortfolioIcon,
-      featureKey: 'trade_execution',
-      mobile: true,
+      href: '/app/social?mode=screener',
+      label: 'Screener',
+      icon: ScreenerIcon,
+    },
+  },
+  {
+    kind: 'item',
+    item: {
+      href: '/app/social?mode=wallets',
+      label: 'Wallets',
+      icon: Wallet,
     },
   },
   {
@@ -103,10 +138,6 @@ export const APP_NAV_BLOCKS: AppNavBlock[] = [
   },
   {
     kind: 'item',
-    item: { href: '/learn', label: 'Learn about', icon: BookOpen },
-  },
-  {
-    kind: 'item',
     item: { href: '/app/settings', label: 'Settings', icon: Settings },
   },
 ];
@@ -118,7 +149,7 @@ export function flattenNavBlocks(blocks: AppNavBlock[]): AppNavItem[] {
 export const APP_NAV: AppNavItem[] = flattenNavBlocks(APP_NAV_BLOCKS);
 
 /** Bottom-tab order. Desktop sidebar order stays as declared above. */
-const MOBILE_NAV_HREFS = ['/app', '/app/ask', '/app/graph', '/app/social', '/app/portfolio'] as const;
+const MOBILE_NAV_HREFS = ['/app', '/app/ask', '/app/graph', '/app/portfolio'] as const;
 
 export const MOBILE_NAV = MOBILE_NAV_HREFS.flatMap((href) => {
   const item = APP_NAV.find((entry) => entry.href === href && entry.mobile);
@@ -129,9 +160,41 @@ export function navItemName(item: AppNavItem) {
   return item.fullLabel ?? item.label;
 }
 
-export function isNavActive(pathname: string, href: string) {
-  if (href === '/app') return pathname === '/app';
-  return pathname === href || pathname.startsWith(`${href}/`);
+/**
+ * Active match for sidebar links. Supports query modes like `/app/portfolio?mode=swap`.
+ * `search` is the current location search string (with or without leading `?`).
+ */
+export function isNavActive(pathname: string, href: string, search = '') {
+  const [pathPart, queryPart] = href.split('?');
+  const path = pathPart || '/';
+  const hashIdx = path.indexOf('#');
+  const pathOnly = hashIdx >= 0 ? path.slice(0, hashIdx) : path;
+
+  if (pathOnly === '/app') return pathname === '/app';
+
+  if (pathname !== pathOnly && !pathname.startsWith(`${pathOnly}/`)) return false;
+
+  const have = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
+
+  if (!queryPart) {
+    // Default portfolio trade desk — active when mode is missing or `trade`.
+    if (pathOnly === '/app/portfolio') {
+      const mode = have.get('mode');
+      return !mode || mode === 'trade';
+    }
+    // Bare /app/social defaults to screener (should redirect, but guard anyway).
+    if (pathOnly === '/app/social') {
+      const mode = have.get('mode');
+      return !mode || mode === 'screener' || mode === 'news';
+    }
+    return true;
+  }
+
+  const want = new URLSearchParams(queryPart);
+  for (const [key, value] of want.entries()) {
+    if (have.get(key) !== value) return false;
+  }
+  return true;
 }
 
 export function filterNavByFlags(items: AppNavItem[], enabledKeys?: string[]) {

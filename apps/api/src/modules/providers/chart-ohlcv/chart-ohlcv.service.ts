@@ -16,7 +16,7 @@ type CandleQuery = {
 
 /**
  * Chart candles from the first source that returns bars.
- * Order: GeckoTerminal, Bitquery, CoinGecko, GMGN. Nansen is not used.
+ * Order: CoinGecko Pro (onchain OHLCV → listed OHLC), then GeckoTerminal, Bitquery, GMGN.
  */
 @Injectable()
 export class ChartOhlcvService {
@@ -41,6 +41,21 @@ export class ChartOhlcvService {
 
     const steps: Array<{ name: string; run: () => Promise<ChartCandle[]> }> = [
       {
+        name: 'coingecko-onchain',
+        run: () =>
+          this.coingecko.getOnchainTokenOhlcv({
+            chain,
+            address,
+            timeframe: input.timeframe,
+            to: input.to,
+          }),
+      },
+      {
+        name: 'coingecko',
+        run: () =>
+          this.coingecko.getContractOhlc({ chain, address, timeframe: input.timeframe }),
+      },
+      {
         name: 'geckoterminal',
         run: () =>
           this.gecko.supports(chain)
@@ -59,11 +74,6 @@ export class ChartOhlcvService {
                 to: input.to,
               })
             : Promise.resolve([]),
-      },
-      {
-        name: 'coingecko',
-        run: () =>
-          this.coingecko.getContractOhlc({ chain, address, timeframe: input.timeframe }),
       },
       {
         name: 'gmgn',

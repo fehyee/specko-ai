@@ -556,7 +556,7 @@ export function GraphNodeSidebar({
                   : `/app/trade?chain=${encodeURIComponent(selected.chain)}&wallet=${encodeURIComponent(selected.address)}&action=copy`
               }
               className="inline-flex items-center gap-1 border border-sic-border px-2 py-1 font-mono text-[9px] uppercase text-sic-muted hover:text-sic-foreground"
-              title="SIC Trade"
+              title="Specko Trade"
             >
               <ArrowLeftRight className="inline h-3 w-3" strokeWidth={1.7} />
               Trade

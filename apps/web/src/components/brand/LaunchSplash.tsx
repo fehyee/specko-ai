@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { useAuth } from '@/components/auth/AuthProvider';
@@ -8,11 +9,13 @@ import { SplashScreen } from '@/components/ui/PageLoader';
 const MIN_MS = 900;
 
 /**
- * First-paint splash: pitch black + centered /loading.gif, no copy.
+ * First-paint splash: pitch black + centered Specko spinner, no copy.
  * Holds until auth has resolved and a short minimum time has elapsed.
  */
 export function LaunchSplash() {
+  const pathname = usePathname();
   const { loading } = useAuth();
+  const recording = pathname.startsWith('/video');
   const [minDone, setMinDone] = useState(false);
   const [hide, setHide] = useState(false);
 
@@ -27,7 +30,7 @@ export function LaunchSplash() {
     return () => window.clearTimeout(id);
   }, [loading, minDone]);
 
-  if (hide) return null;
+  if (recording || hide) return null;
 
   return <SplashScreen />;
 }

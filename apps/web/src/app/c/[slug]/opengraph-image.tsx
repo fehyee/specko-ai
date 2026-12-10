@@ -40,7 +40,7 @@ function formatMcap(n: number | null | undefined): string {
 
 export default async function ConvictionOgImage({ params }: Props) {
   const { slug } = await params;
-  const logo = await readFile(join(process.cwd(), 'public/brand/logo.png'));
+  const logo = await readFile(join(process.cwd(), 'public/brand/specko-logo.png'));
   const src = `data:image/png;base64,${logo.toString('base64')}`;
 
   let symbol = 'TOKEN';

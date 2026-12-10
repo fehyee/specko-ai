@@ -37,7 +37,7 @@ export class AskController {
 
   @Post('proactive-questions')
   @ApiOperation({
-    summary: 'Suggest 3 proactive follow-up questions from the last SIC reply (AI)',
+    summary: 'Suggest 3 proactive follow-up questions from the last Specko reply (AI)',
   })
   async proactiveQuestionsEndpoint(
     @CurrentUser() _user: AuthUser,

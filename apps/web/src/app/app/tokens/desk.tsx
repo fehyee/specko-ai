@@ -40,6 +40,19 @@ import {
 type Density = 'single' | 'multi';
 type Category = 'trending' | 'top' | 'gainers' | 'new';
 
+/** CoinGecko / screener feeds can repeat the same mint; keep first occurrence. */
+function uniqueScreenerRows(rows: ScreenerRow[]): ScreenerRow[] {
+  const seen = new Set<string>();
+  const out: ScreenerRow[] = [];
+  for (const row of rows) {
+    const key = `${row.chain}:${row.address}`.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(row);
+  }
+  return out;
+}
+
 const SCREENER_CHAINS = [
   'robinhood',
   'solana',
@@ -207,7 +220,7 @@ function readDensity(): Density {
 
 export function TokensDesk() {
   const router = useRouter();
-  const [chains, setChains] = useState<string[]>(['robinhood']);
+  const [chains, setChains] = useState<string[]>(['solana']);
   const [timeframe, setTimeframe] = useState<string>('24h');
   const [category, setCategory] = useState<Category>('trending');
   const [density, setDensity] = useState<Density>('multi');
@@ -253,7 +266,7 @@ export function TokensDesk() {
         setItems([]);
         setError(publicDataNote(data.error, 'Screener unavailable'));
       } else {
-        setItems(data.items);
+        setItems(uniqueScreenerRows(data.items));
         setNote(data.note ?? null);
       }
     } catch (err) {
@@ -394,7 +407,7 @@ export function TokensDesk() {
   return (
       <div className="flex min-h-0 flex-col gap-3">
         {/* Pulse strip */}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border border-sic-border bg-sic-surface/50 px-3 py-2 font-mono text-[10px] font-semibold tracking-wide text-sic-muted uppercase">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 rounded-xl border border-sic-border/80 bg-sic-surface/50 px-3 py-2 font-mono text-[10px] font-semibold tracking-wide text-sic-muted uppercase">
           <span className="font-bold">
             Listed{' '}
             <span className="text-sic-foreground">{pulse.count || '—'}</span>
@@ -414,10 +427,10 @@ export function TokensDesk() {
         </div>
 
         {/* Toolbar */}
-        <section className="border border-sic-border bg-sic-surface/40">
-          <div className="flex flex-col gap-3 border-b border-sic-border px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <section className="rounded-2xl border border-sic-border/80 bg-sic-surface/40">
+          <div className="flex flex-col gap-3 border-b border-sic-border/80 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-1.5">
-              <div className="mr-1 flex overflow-hidden border border-sic-border">
+              <div className="mr-1 flex overflow-hidden rounded-lg border border-sic-border">
                 <button
                   type="button"
                   title="Single-line"
@@ -450,7 +463,7 @@ export function TokensDesk() {
                     type="button"
                     onClick={() => setTimeframe(tf)}
                     className={cn(
-                      'border px-2.5 py-1 font-mono text-[10px] tracking-wide uppercase',
+                      'rounded-lg border px-2.5 py-1 font-mono text-[10px] tracking-wide uppercase',
                       on
                         ? 'border-sic-primary/50 bg-sic-primary/10 text-sic-primary'
                         : 'border-sic-border text-sic-muted hover:text-sic-foreground',
@@ -471,7 +484,7 @@ export function TokensDesk() {
                     type="button"
                     onClick={() => setCategory(cat.id)}
                     className={cn(
-                      'border px-2.5 py-1 font-mono text-[10px] tracking-wide uppercase',
+                      'rounded-lg border px-2.5 py-1 font-mono text-[10px] tracking-wide uppercase',
                       on
                         ? 'border-sic-primary/50 bg-sic-primary/10 text-sic-primary'
                         : 'border-sic-border text-sic-muted hover:text-sic-foreground',
@@ -599,7 +612,7 @@ export function TokensDesk() {
         ) : null}
 
         {/* Screener table — Token stays pinned; metrics scroll horizontally */}
-        <section className="overflow-hidden border border-sic-border bg-sic-background/40">
+        <section className="overflow-hidden rounded-2xl border border-sic-border/80 bg-sic-background/40">
           <div className="overflow-x-auto overscroll-x-contain">
             <table
               className={cn(
@@ -689,7 +702,7 @@ export function TokensDesk() {
                     const cellPad = multi ? 'py-3' : 'py-1.5';
                     return (
                       <tr
-                        key={`${row.chain}:${row.address}`}
+                        key={`${row.chain}:${row.address}:${index}`}
                         className={cn(
                           'group cursor-pointer border-b border-sic-border/50 transition-colors hover:bg-sic-primary/[0.04]',
                           multi ? 'align-top' : 'align-middle',

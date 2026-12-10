@@ -6,88 +6,32 @@ html {
   color-scheme: dark;
 }
 
+:root {
+  --font-sans: 'Manrope', ui-sans-serif, sans-serif;
+  --font-display: 'Outfit', 'Manrope', ui-sans-serif, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
 body {
   font-family: var(--font-sans), ui-sans-serif, sans-serif;
   background-color: var(--sic-background);
   color: var(--sic-foreground);
 }
 
-/* Brand arrow cursor — fine pointer / hover only (see SicCursor) */
-@media (pointer: fine) and (hover: hover) {
-  html.sic-cursor-on,
-  html.sic-cursor-on body {
-    cursor: url('/cursors/sic-arrow.svg') 1 1, default;
-  }
-
-  html.sic-cursor-on a,
-  html.sic-cursor-on button,
-  html.sic-cursor-on [role='button'],
-  html.sic-cursor-on .cursor-pointer,
-  html.sic-cursor-on summary,
-  html.sic-cursor-on label[for],
-  html.sic-cursor-on input[type='checkbox'],
-  html.sic-cursor-on input[type='radio'],
-  html.sic-cursor-on select {
-    cursor: url('/cursors/sic-arrow.svg') 1 1, pointer;
-  }
-
-  html.sic-cursor-on input,
-  html.sic-cursor-on textarea,
-  html.sic-cursor-on [contenteditable='true'] {
-    cursor: text;
-  }
-
-  html.sic-cursor-on .cursor-grab {
-    cursor: grab;
-  }
-
-  html.sic-cursor-on .cursor-grabbing,
-  html.sic-cursor-on .active\:cursor-grabbing:active {
-    cursor: grabbing;
-  }
-
-  html.sic-cursor-on .cursor-se-resize {
-    cursor: se-resize;
-  }
-
-  html.sic-cursor-on .cursor-col-resize {
-    cursor: col-resize;
-  }
-
-  html.sic-cursor-on .cursor-row-resize {
-    cursor: row-resize;
-  }
-
-  html.sic-cursor-on .cursor-ew-resize {
-    cursor: ew-resize;
-  }
-
-  html.sic-cursor-on .cursor-ns-resize {
-    cursor: ns-resize;
-  }
-}
+/* Specko uses native cursors — SIC brand arrow disabled */
 
 /* Graph Explorer — React Flow chrome (zoom / fit / lock / minimap) */
-.sic-graph-flow .react-flow,
-.sic-graph-flow .react-flow__pane,
-.sic-graph-flow .react-flow__renderer,
-.sic-graph-flow .react-flow__node,
-.sic-graph-flow .react-flow__edge,
-.sic-graph-flow .react-flow__handle {
-  cursor: url('/cursors/sic-arrow.svg') 1 1, default;
-}
-
 .sic-graph-flow .react-flow__controls {
   overflow: hidden;
   border: 1px solid var(--sic-border);
-  border-radius: 2px;
+  border-radius: 10px;
   box-shadow: none;
   background: var(--sic-surface);
 }
 
 .sic-graph-flow .react-flow__controls-button {
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   background: var(--sic-surface) !important;
   border: none !important;
   border-bottom: 1px solid var(--sic-border) !important;
@@ -121,7 +65,7 @@ body {
   overflow: hidden;
   background: var(--sic-surface) !important;
   border: 1px solid var(--sic-border) !important;
-  border-radius: 2px;
+  border-radius: 10px;
   box-shadow: none !important;
 }
 
@@ -199,21 +143,11 @@ body {
   color: var(--sic-foreground);
 }
 
-/* Subtle scanline atmosphere — low opacity, respects reduced motion */
-@media (prefers-reduced-motion: no-preference) {
-  .sic-atmosphere::after {
-    content: '';
-    pointer-events: none;
-    position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 2px,
-      rgba(255, 255, 255, 0.012) 3px
-    );
-    opacity: 0.4;
-  }
+/* Soft Gecko Lab wash — no SIC scanlines */
+.sic-atmosphere {
+  background-image:
+    radial-gradient(ellipse 90% 55% at 12% -10%, rgba(124, 255, 178, 0.1), transparent 55%),
+    radial-gradient(ellipse 70% 45% at 88% 8%, rgba(240, 179, 90, 0.08), transparent 50%);
 }
 
 /* Market pulse marquees */

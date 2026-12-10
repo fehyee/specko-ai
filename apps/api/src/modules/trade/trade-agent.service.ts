@@ -200,12 +200,12 @@ export class TradeAgentService {
     if (input.accountStatus === 'PENDING_SETUP') {
       return {
         content:
-          'Your SIC Trade account is not active yet. Enable trading to provision your SIC trading wallet, then deposit funds before your first swap.',
+          'Your Specko Trade account is not active yet. Enable trading to provision your SIC trading wallet, then deposit funds before your first swap.',
         metadata: {
           cardType: 'account_notice',
           card: {
             kind: 'setup_required',
-            title: 'Enable SIC Trade',
+            title: 'Enable Specko Trade',
             body: 'SIC trading wallet required. Deposit native gas + quote asset before trading.',
           },
         },
@@ -215,12 +215,12 @@ export class TradeAgentService {
     if (input.accountStatus === 'SUSPENDED') {
       return {
         content:
-          'Your trading wallet needs to be re-enabled. Click **Enable SIC Trade** in the wallet panel, then deposit before trading.',
+          'Your trading wallet needs to be re-enabled. Click **Enable Specko Trade** in the wallet panel, then deposit before trading.',
         metadata: {
           cardType: 'account_notice',
           card: {
             kind: 'setup_required',
-            title: 'Re-enable SIC Trade',
+            title: 'Re-enable Specko Trade',
             body: 'Enable again to provision a fresh SIC trading wallet.',
           },
         },
@@ -230,7 +230,7 @@ export class TradeAgentService {
     if (/\b(balance|balances|holdings|portfolio)\b/.test(lower)) {
       return {
         content:
-          'I could not load balances yet. Make sure SIC Trade is enabled, then try again — or use the Balances dropdown in the account rail.',
+          'I could not load balances yet. Make sure Specko Trade is enabled, then try again — or use the Balances dropdown in the account rail.',
         metadata: {
           cardType: 'account_notice',
           card: { kind: 'balances_unavailable' },

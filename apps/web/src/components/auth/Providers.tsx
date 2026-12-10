@@ -8,8 +8,8 @@ import { AuthProvider } from '@/components/auth/AuthProvider';
 import { LaunchSplash } from '@/components/brand/LaunchSplash';
 import { ChartWorkspaceHost } from '@/components/charts/ChartWorkspaceHost';
 import { FloatingWorkspaceDock } from '@/components/layout/FloatingWorkspaceDock';
+import { LegacyProductLinkGuard } from '@/components/layout/LegacyProductLinkGuard';
 import { BubbleMapWorkspaceHost } from '@/components/maps/BubbleMapWorkspaceHost';
-import { SicCursor } from '@/components/ui/SicCursor';
 import { ConfirmProvider } from '@/components/ui/ConfirmDialog';
 import { ToastProvider } from '@/components/ui/toast';
 import { googleClientId } from '@/lib/auth';
@@ -51,12 +51,12 @@ export function Providers({ children }: { children: ReactNode }) {
             <ChartWorkspaceProvider>
               <BubbleMapWorkspaceProvider>
                 <UnregisterDevServiceWorker />
+                <LegacyProductLinkGuard />
                 <LaunchSplash />
                 {children}
                 <ChartWorkspaceHost />
                 <BubbleMapWorkspaceHost />
                 <FloatingWorkspaceDock />
-                <SicCursor />
               </BubbleMapWorkspaceProvider>
             </ChartWorkspaceProvider>
           </AuthProvider>

@@ -51,13 +51,13 @@ export class TelegramApi {
   async setMyCommands(): Promise<void> {
     await this.call('setMyCommands', {
       commands: [
-        { command: 'start', description: 'Link SIC or show help' },
-        { command: 'call', description: 'Call out a recent SIC buy' },
+        { command: 'start', description: 'Link Specko or show help' },
+        { command: 'call', description: 'Call out a recent Specko buy' },
         { command: 'status', description: 'Bot settings and destinations' },
         { command: 'settings', description: 'Open the Mini App composer' },
         { command: 'revoke', description: 'Revoke the latest call-out' },
         { command: 'join', description: 'Attach a channel or group (@username)' },
-        { command: 'help', description: 'How the SIC bot works' },
+        { command: 'help', description: 'How the Specko bot works' },
       ],
     });
   }

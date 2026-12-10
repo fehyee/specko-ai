@@ -24,6 +24,7 @@ import {
   type AlertRuleConfig,
   type AlertSource,
 } from '@/lib/alerts';
+import { toSpeckoPath } from '@/lib/product-links';
 import { queryKeys, queryStaleTime } from '@/lib/query-keys';
 
 const SOURCES: { id: AlertSource; label: string; hint: string }[] = [
@@ -334,7 +335,7 @@ export default function AlertsPage() {
                     >
                       {event.href ? (
                         <Link
-                          href={event.href}
+                          href={toSpeckoPath(event.href) ?? event.href}
                           onClick={() => {
                             if (unread) void markAlertRead(event.id).then(invalidateAll);
                           }}

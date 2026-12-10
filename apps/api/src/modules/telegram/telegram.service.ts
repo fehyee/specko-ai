@@ -138,7 +138,7 @@ export class TelegramService {
 
   assertConfigured() {
     if (!this.isConfigured()) {
-      throw new ServiceUnavailableException('SIC Telegram bot is not configured on this instance.');
+      throw new ServiceUnavailableException('Specko Telegram bot is not configured on this instance.');
     }
   }
 
@@ -216,13 +216,13 @@ export class TelegramService {
     const tokenHash = hashLinkToken(input.token);
     const row = await this.prisma.telegramLinkToken.findUnique({ where: { tokenHash } });
     if (!row || row.usedAt || row.expiresAt.getTime() < Date.now()) {
-      return { error: 'That link expired. Generate a new one in SIC Settings.' };
+      return { error: 'That link expired. Generate a new one in Specko Settings.' };
     }
     const taken = await this.prisma.telegramLink.findUnique({
       where: { telegramUserId: input.telegramUserId },
     });
     if (taken && taken.userId !== row.userId) {
-      return { error: 'This Telegram account is already linked to another SIC user.' };
+      return { error: 'This Telegram account is already linked to another Specko user.' };
     }
     await this.prisma.$transaction([
       this.prisma.telegramLinkToken.update({
@@ -375,7 +375,7 @@ export class TelegramService {
     }
     const kind: TelegramDestinationKind = chat.type === 'channel' ? 'CHANNEL' : 'GROUP';
     const bot = await this.api.getMe();
-    if (!bot) throw new ServiceUnavailableException('SIC Telegram bot is not configured.');
+    if (!bot) throw new ServiceUnavailableException('Specko Telegram bot is not configured.');
     await this.assertBotCanPost(chat, bot.id);
     await this.assertUserInChat(chat, Number(link.telegramUserId));
     const dest = await this.upsertDestination({
@@ -398,14 +398,14 @@ export class TelegramService {
     const { result, error } = await this.api.getChatMember(chat.id, botId);
     if (!result) {
       throw new BadRequestException(
-        mapTelegramChatError(error, 'Add the SIC bot as admin to that channel or group first.'),
+        mapTelegramChatError(error, 'Add the Specko bot as admin to that channel or group first.'),
       );
     }
     if (!memberCanPost(result, chat.type === 'channel')) {
       throw new BadRequestException(
         chat.type === 'channel'
-          ? 'Give the SIC bot permission to post messages in that channel.'
-          : 'The SIC bot cannot send messages in that group.',
+          ? 'Give the Specko bot permission to post messages in that channel.'
+          : 'The Specko bot cannot send messages in that group.',
       );
     }
   }
@@ -416,13 +416,13 @@ export class TelegramService {
       throw new BadRequestException(
         mapTelegramChatError(
           error,
-          'Join that channel or group with the Telegram account linked to SIC, then try again.',
+          'Join that channel or group with the Telegram account linked to Specko, then try again.',
         ),
       );
     }
     if (result.status === 'left' || result.status === 'kicked') {
       throw new BadRequestException(
-        'Join that channel or group with the Telegram account linked to SIC, then try again.',
+        'Join that channel or group with the Telegram account linked to Specko, then try again.',
       );
     }
   }
@@ -485,13 +485,13 @@ export class TelegramService {
     }
     const link = await this.findLinkByTelegramUserId(String(verified.user.id));
     if (!link) {
-      throw new UnauthorizedException('Link this Telegram account in SIC Settings first.');
+      throw new UnauthorizedException('Link this Telegram account in Specko Settings first.');
     }
     const user = await this.prisma.user.findUnique({
       where: { id: link.userId },
       select: { id: true, email: true, username: true, role: true },
     });
-    if (!user) throw new UnauthorizedException('SIC account not found.');
+    if (!user) throw new UnauthorizedException('Specko account not found.');
     const accessToken = await this.jwt.signAsync(
       { sub: user.id, email: user.email, role: user.role },
       {
@@ -669,7 +669,7 @@ function parseTelegramChatRef(raw: string): string {
     const first = path.split('/')[0]?.replace(/^@/, '') ?? '';
     if (first.startsWith('+') || first.toLowerCase() === 'joinchat' || first.toLowerCase() === 'share') {
       throw new BadRequestException(
-        'Invite links cannot be used. Add the SIC bot as admin, then use @username or forward a post to the bot.',
+        'Invite links cannot be used. Add the Specko bot as admin, then use @username or forward a post to the bot.',
       );
     }
     if (first) return `@${first}`;
@@ -686,13 +686,13 @@ function parseTelegramChatRef(raw: string): string {
 function mapTelegramChatError(error: string | null, fallback: string): string {
   const lower = (error ?? '').toLowerCase();
   if (lower.includes('chat not found') || lower.includes('chat_id is empty')) {
-    return 'Could not find that chat. Check the @username, or add the SIC bot as admin first.';
+    return 'Could not find that chat. Check the @username, or add the Specko bot as admin first.';
   }
   if (lower.includes('bot is not a member') || lower.includes('not enough rights')) {
-    return 'Add the SIC bot as admin to that channel or group first.';
+    return 'Add the Specko bot as admin to that channel or group first.';
   }
   if (lower.includes('user not found')) {
-    return 'Join that channel or group with the Telegram account linked to SIC, then try again.';
+    return 'Join that channel or group with the Telegram account linked to Specko, then try again.';
   }
   return fallback;
 }

@@ -35,7 +35,7 @@ export function VoiceActivityIndicator({ className }: Props) {
       {speaking ? (
         <>
           <AudioLines className="h-3.5 w-3.5 animate-pulse" strokeWidth={1.8} />
-          <span>SIC speaking</span>
+          <span>Specko speaking</span>
         </>
       ) : listening ? (
         <>

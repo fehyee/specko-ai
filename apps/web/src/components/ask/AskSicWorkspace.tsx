@@ -822,7 +822,7 @@ export function AskSicWorkspace() {
   );
 
   return (
-    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden border-0 bg-sic-background/40 md:border md:border-sic-border">
+    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden border-0 bg-sic-background/40 md:rounded-2xl md:border md:border-sic-border/80">
       {/* Mobile: History | Chat */}
       <div className="flex shrink-0 border-b border-sic-border md:hidden">
         <button
@@ -931,7 +931,7 @@ export function AskSicWorkspace() {
                   >
                     <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                       <p className="font-mono text-[9px] tracking-[0.14em] text-sic-muted uppercase">
-                        {isUser ? 'You' : 'SIC'}
+                        {isUser ? 'You' : 'Specko'}
                       </p>
                       {!isUser ? (
                         <div className="flex w-full items-center justify-end gap-0.5 sm:w-auto">
@@ -946,7 +946,7 @@ export function AskSicWorkspace() {
                           />
                           <CopyShareButtons
                             text={message.content}
-                            title="SIC"
+                            title="Specko"
                             messageId={message.id}
                             source="ask"
                             onError={(msg) => setError(msg)}
@@ -982,7 +982,7 @@ export function AskSicWorkspace() {
 
               {showLiveBubble && (
                 <div className="mr-auto min-w-0 max-w-[92%] overflow-hidden border border-sic-primary/25 bg-sic-primary-muted/30 px-3 py-2.5">
-                  <p className="font-mono text-[9px] tracking-[0.14em] text-sic-muted uppercase">SIC</p>
+                  <p className="font-mono text-[9px] tracking-[0.14em] text-sic-muted uppercase">Specko</p>
 
                   {!streamText ? <LoadingGif height={72} className="mt-2" /> : null}
 
@@ -1189,7 +1189,7 @@ export function AskSicWorkspace() {
                 placeholder={
                   composerFocused ? 'Ask about a wallet, ticker, or token address…' : ''
                 }
-                className="w-full border border-sic-border bg-sic-background px-3 py-2 text-sm text-sic-foreground placeholder:text-sic-muted focus:border-sic-primary/50 focus:outline-none disabled:opacity-60"
+                className="w-full rounded-xl border border-sic-border bg-sic-background px-3 py-2 text-sm text-sic-foreground placeholder:text-sic-muted focus:border-sic-primary/50 focus:outline-none disabled:opacity-60"
               />
             </div>
             <VoiceMicButton

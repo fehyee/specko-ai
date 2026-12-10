@@ -117,7 +117,7 @@ export function ConvictionWorkspace() {
         </p>
         <h1 className="mt-2 font-display text-2xl tracking-wide">Not enabled</h1>
         <p className="mt-3 text-sm text-sic-muted">
-          Conviction call-outs require SIC Trade. Ask an admin to enable the{' '}
+          Conviction call-outs require Specko Trade. Ask an admin to enable the{' '}
           <span className="font-mono text-sic-primary">trade_execution</span> flag.
         </p>
       </div>
@@ -131,14 +131,14 @@ export function ConvictionWorkspace() {
         Call-outs
         <InfoTip
           label="What call-outs are"
-          text="Each row is a public conviction you published from a SIC Trade fill. Share the link; revoke to take the page down."
+          text="Each row is a public conviction you published from a Specko Trade fill. Share the link; revoke to take the page down."
         />
       </p>
       <h1 className="mt-2 flex items-center gap-2 font-display text-3xl tracking-wide text-sic-foreground">
         Conviction Call-out
         <InfoTip
           label="About Conviction Call-out"
-          text="Verified buys you can post on X or Telegram. SIC attests the fill. Wallet and transaction hash never appear on the card."
+          text="Verified buys you can post on X or Telegram. Specko attests the fill. Wallet and transaction hash never appear on the card."
         />
       </h1>
       <p className="mt-2 max-w-xl text-sm leading-relaxed text-sic-muted">
@@ -215,7 +215,7 @@ export function ConvictionWorkspace() {
           data-tour="conviction-list"
           className="mt-8 border border-sic-border px-4 py-6 text-sm text-sic-muted"
         >
-          No convictions yet. Fill a buy in SIC Trade, then tap Call out.
+          No convictions yet. Fill a buy in Specko Trade, then tap Call out.
         </p>
       ) : (
         <ul data-tour="conviction-list" className="mt-8 space-y-6">

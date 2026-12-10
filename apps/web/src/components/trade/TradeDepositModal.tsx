@@ -133,7 +133,7 @@ export function TradeDepositModal({
           </div>
         ) : !selected ? (
           <p className="mt-6 text-sm text-sic-muted">
-            No deposit wallets yet. Enable SIC Trade first.
+            No deposit wallets yet. Enable Specko Trade first.
           </p>
         ) : (
           <div className="mt-4 space-y-4 overflow-visible">

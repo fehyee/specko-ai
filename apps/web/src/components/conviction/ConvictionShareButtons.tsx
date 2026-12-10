@@ -15,6 +15,7 @@ import {
   type PublicConviction,
   convictionShareText,
 } from '@/lib/convictions';
+import { stayOnThisOrigin } from '@/lib/product-links';
 
 function isMobileShareDevice() {
   if (typeof navigator === 'undefined') return false;
@@ -42,6 +43,7 @@ export function ConvictionShareButtons({
   className?: string;
 }) {
   const { push } = useToast();
+  const shareUrl = stayOnThisOrigin(url);
   const text = convictionShareText(card);
   const [busy, setBusy] = useState<'x' | 'tg' | 'img' | null>(null);
 
@@ -59,7 +61,7 @@ export function ConvictionShareButtons({
   }
 
   function shareWithImage(kind: 'x' | 'tg') {
-    const intent = kind === 'x' ? twitterShareUrl(url, text) : telegramShareUrl(url, text);
+    const intent = kind === 'x' ? twitterShareUrl(shareUrl, text) : telegramShareUrl(shareUrl, text);
 
     // Desktop: open X/Telegram immediately in the click gesture, then prep PNG in background.
     // (about:blank + close + Web Share was flashing a dead tab on production Chrome.)
@@ -90,7 +92,7 @@ export function ConvictionShareButtons({
           try {
             await navigator.share({
               title: `$${card.token.symbol} Conviction Call-out`,
-              text: `${text}\n${url}`,
+              text: `${text}\n${shareUrl}`,
               files: [file],
             });
             return;
@@ -151,7 +153,7 @@ export function ConvictionShareButtons({
           variant="secondary"
           size="sm"
           onClick={() => {
-            void navigator.clipboard.writeText(url).then(() => {
+            void navigator.clipboard.writeText(shareUrl).then(() => {
               push({
                 tone: 'success',
                 title: 'Link copied',

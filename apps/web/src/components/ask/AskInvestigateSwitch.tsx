@@ -56,7 +56,7 @@ export function AskInvestigateSwitch() {
       <div
         className="grid shrink-0 grid-cols-2 divide-x divide-sic-border border-b border-sic-border bg-sic-background lg:hidden"
         role="tablist"
-        aria-label="SIC desk"
+        aria-label="Specko desk"
       >
         <button
           type="button"

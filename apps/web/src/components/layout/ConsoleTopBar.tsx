@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Bell, ChevronDown, CircleHelp, Search, User } from 'lucide-react';
+import { ArrowRight, Bell, ChevronDown, Search, User } from 'lucide-react';
 
 import { cn } from '@sic-ai/ui';
 
@@ -58,7 +58,7 @@ export function ConsoleTopBar() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isHome, focusSearch]);
 
-  // Mobile/PWA: never leave "Try SIC" focused on launch (opens the soft keyboard).
+  // Mobile/PWA: never leave "Try Specko" focused on launch (opens the soft keyboard).
   useEffect(() => {
     if (!isHome) return;
     const coarse =
@@ -135,10 +135,10 @@ export function ConsoleTopBar() {
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-sic-border bg-sic-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-sic-border/70 bg-sic-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
       <div className="flex h-14 items-center gap-3 px-4 sm:px-6">
         <div className="flex shrink-0 items-center lg:hidden">
-          <BrandMark size={22} showWordmark={false} />
+          <BrandMark size={28} showWordmark={false} />
         </div>
 
         {!isHome ? (
@@ -150,7 +150,7 @@ export function ConsoleTopBar() {
             </label>
             <div
               className={cn(
-                'flex h-10 items-center gap-2 border border-sic-border bg-sic-surface/70 px-2.5 transition-colors',
+                'flex h-10 items-center gap-2 rounded-xl border border-sic-border bg-sic-surface/70 px-2.5 transition-colors',
                 'focus-within:border-sic-primary/50 focus-within:bg-sic-surface',
                 'sic-placeholder-vibrate',
                 query && 'has-value',
@@ -162,27 +162,25 @@ export function ConsoleTopBar() {
                 id="console-ask"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Try SIC"
+                placeholder="Try Specko"
                 className="min-w-0 flex-1 bg-transparent text-sm text-sic-foreground outline-none placeholder:text-sic-muted/70"
                 autoComplete="off"
                 spellCheck={false}
               />
               <SearchFieldActions value={query} onValueChange={setQuery} inputRef={inputRef} />
-              <kbd className="hidden shrink-0 border border-sic-border bg-sic-background/80 px-1.5 py-0.5 font-mono text-[10px] tracking-wide text-sic-muted sm:inline">
+              <kbd className="hidden shrink-0 rounded-md border border-sic-border bg-sic-background/80 px-1.5 py-0.5 font-mono text-[10px] tracking-wide text-sic-muted sm:inline">
                 {isMac ? '⌘' : 'Ctrl'} K
               </kbd>
               <button
                 type="submit"
                 className={cn(
-                  'sic-btn-noise inline-flex h-7 w-7 shrink-0 items-center justify-center bg-sic-primary text-sic-background',
+                  'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sic-primary text-[#0b0f0e]',
                   'transition-colors hover:bg-sic-primary/90',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sic-primary/60',
                 )}
                 aria-label="Ask Specko AI"
               >
-                <span className="relative z-[1]">
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </span>
+                <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
           </form>
@@ -192,13 +190,13 @@ export function ConsoleTopBar() {
           <Link
             href="/app/alerts"
             className={cn(
-              'relative inline-flex h-9 w-9 items-center justify-center border border-transparent text-sic-muted transition-colors',
+              'relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-transparent text-sic-muted transition-colors',
               'hover:border-sic-border hover:bg-sic-surface hover:text-sic-foreground',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sic-primary/50',
               pathname === '/app/alerts' && 'border-sic-border bg-sic-surface text-sic-foreground',
             )}
-            aria-label={unread > 0 ? `SIC Alerts, ${unread} unread` : 'SIC Alerts'}
-            title="SIC Alerts"
+            aria-label={unread > 0 ? `Specko Alerts, ${unread} unread` : 'Specko Alerts'}
+            title="Specko Alerts"
           >
             <Bell className="h-4 w-4" strokeWidth={1.7} />
             {unread > 0 ? (
@@ -208,24 +206,12 @@ export function ConsoleTopBar() {
             ) : null}
           </Link>
 
-          <Link
-            href="/learn"
-            className={cn(
-              'hidden h-9 w-9 items-center justify-center border border-transparent text-sic-muted transition-colors sm:inline-flex',
-              'hover:border-sic-border hover:bg-sic-surface hover:text-sic-foreground',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sic-primary/50',
-            )}
-            aria-label="Specko AI"
-          >
-            <CircleHelp className="h-4 w-4" strokeWidth={1.7} />
-          </Link>
-
           <div className="relative" data-profile-menu data-tour="account">
             <button
               type="button"
               onClick={() => setProfileOpen((value) => !value)}
               className={cn(
-                'inline-flex max-w-[200px] items-center gap-2 border border-sic-border bg-sic-surface/60 py-1 pr-2 pl-1',
+                'inline-flex max-w-[200px] items-center gap-2 rounded-xl border border-sic-border bg-sic-surface/60 py-1 pr-2 pl-1',
                 'text-left transition-colors hover:border-sic-border-strong hover:bg-sic-surface-elevated',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sic-primary/50',
               )}
@@ -262,14 +248,6 @@ export function ConsoleTopBar() {
                     Coming soon
                   </span>
                 </div>
-                <Link
-                  href="/learn"
-                  role="menuitem"
-                  className="block px-3 py-2 text-sm text-sic-muted hover:bg-sic-surface-elevated hover:text-sic-foreground"
-                  onClick={() => setProfileOpen(false)}
-                >
-                  Learn about SIC
-                </Link>
                 <button
                   type="button"
                   role="menuitem"

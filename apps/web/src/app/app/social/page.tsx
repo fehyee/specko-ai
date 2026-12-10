@@ -8,7 +8,7 @@ import { Loader2, RefreshCw, Search, Wallet } from 'lucide-react';
 
 import { cn } from '@sic-ai/ui';
 
-import { NewsPulseIcon, ScreenerIcon } from '@/components/icons/product-icons';
+import { ScreenerIcon } from '@/components/icons/product-icons';
 import { SocialHeatmapPopup } from '@/components/social/SocialHeatmapPopup';
 import {
   SocialTokenLookupBody,
@@ -49,7 +49,7 @@ const SORT_OPTIONS: Array<{ value: SocialSort; label: string }> = [
 ];
 
 const EMPTY_SOCIAL_COPY =
-  'SIC found nothing meaningful on socials in recent times.';
+  'Specko found nothing meaningful on socials in recent times.';
 
 function hasMeaningfulSocialSignal(row: {
   attention?: number | null;
@@ -661,32 +661,36 @@ function SocialDesk() {
   );
 }
 
-type PulseMode = 'news' | 'screener' | 'wallets';
+type PulseMode = 'screener' | 'wallets';
 
 function readPulseMode(value: string | null): PulseMode {
-  if (value === 'screener') return 'screener';
   if (value === 'wallets') return 'wallets';
-  return 'news';
+  return 'screener';
 }
 
 function NewsPulseSwitch() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const mode = readPulseMode(searchParams.get('mode'));
+  const rawMode = searchParams.get('mode');
+  const mode = readPulseMode(rawMode);
+
+  // News Pulse removed — bare / news URLs land on screener.
+  useEffect(() => {
+    if (rawMode !== 'screener' && rawMode !== 'wallets') {
+      router.replace('/app/social?mode=screener', { scroll: false });
+    }
+  }, [rawMode, router]);
 
   function selectMode(next: PulseMode) {
     if (next === mode) return;
-    const params = new URLSearchParams();
-    if (next !== 'news') params.set('mode', next);
-    const qs = params.toString();
-    router.replace(qs ? `/app/social?${qs}` : '/app/social', { scroll: false });
+    router.replace(`/app/social?mode=${next}`, { scroll: false });
   }
 
   const tabClass = (active: boolean) =>
     cn(
       'flex flex-col items-center justify-center gap-0.5 px-1 py-1 text-[9px] font-medium leading-tight md:gap-1 md:px-2 md:py-2.5 md:text-[10px] lg:text-xs',
       active
-        ? 'text-sic-primary shadow-[inset_0_-2px_0_0_var(--sic-primary)]'
+        ? 'rounded-lg bg-sic-primary-muted text-sic-primary'
         : 'text-sic-muted hover:text-sic-foreground',
     );
 
@@ -694,20 +698,10 @@ function NewsPulseSwitch() {
     <div data-tour="social-feed" className="flex flex-col gap-4">
       <div
         data-tour="social-tabs"
-        className="sticky top-0 z-20 -mx-4 -mt-6 grid grid-cols-3 divide-x divide-sic-border border-b border-sic-border bg-sic-background sm:-mx-6 lg:-mx-8"
+        className="sticky top-0 z-20 -mx-4 -mt-6 grid grid-cols-2 gap-1 border-b border-sic-border/80 bg-sic-background/95 px-1 py-1 backdrop-blur-md sm:-mx-6 lg:hidden lg:-mx-8"
         role="tablist"
-        aria-label="News Pulse desk"
+        aria-label="Screener and wallets"
       >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === 'news'}
-          onClick={() => selectMode('news')}
-          className={tabClass(mode === 'news')}
-        >
-          <NewsPulseIcon className="h-3.5 w-3.5 shrink-0 md:h-5 md:w-5" />
-          News Pulse
-        </button>
         <button
           type="button"
           role="tab"
@@ -716,7 +710,7 @@ function NewsPulseSwitch() {
           className={tabClass(mode === 'screener')}
         >
           <ScreenerIcon className="h-3.5 w-3.5 shrink-0 md:h-5 md:w-5" />
-          SIC Screener
+          Screener
         </button>
         <button
           type="button"
@@ -729,7 +723,7 @@ function NewsPulseSwitch() {
           Wallets
         </button>
       </div>
-      {mode === 'screener' ? <TokensDesk /> : mode === 'wallets' ? <WalletsDesk /> : <SocialDesk />}
+      {mode === 'wallets' ? <WalletsDesk /> : <TokensDesk />}
     </div>
   );
 }
@@ -741,7 +735,7 @@ export default function SocialPage() {
         fallback={
           <div className="flex items-center gap-2 py-16 text-sm text-sic-muted">
             <Loader2 className="h-4 w-4 animate-spin" />
-            Loading News Pulse…
+            Loading markets…
           </div>
         }
       >

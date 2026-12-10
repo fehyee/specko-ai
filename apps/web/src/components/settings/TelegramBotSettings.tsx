@@ -87,7 +87,7 @@ export function TelegramBotSettings() {
     return (
       <section data-tour="settings-telegram" className="border border-sic-border bg-sic-surface/40 px-5 py-6">
         <Eyebrow />
-        <h2 className="mt-2 font-display text-xl tracking-wide text-sic-foreground">SIC Telegram Bot</h2>
+        <h2 className="mt-2 font-display text-xl tracking-wide text-sic-foreground">Specko Telegram Bot</h2>
         <p className="mt-3 text-sm text-sic-danger">{error}</p>
       </section>
     );
@@ -97,7 +97,7 @@ export function TelegramBotSettings() {
     return (
       <section data-tour="settings-telegram" className="border border-sic-border bg-sic-surface/40 px-5 py-6">
         <Eyebrow />
-        <h2 className="mt-2 font-display text-xl tracking-wide text-sic-foreground">SIC Telegram Bot</h2>
+        <h2 className="mt-2 font-display text-xl tracking-wide text-sic-foreground">Specko Telegram Bot</h2>
         <p className="mt-3 text-sm text-sic-muted">Loading…</p>
       </section>
     );
@@ -107,7 +107,7 @@ export function TelegramBotSettings() {
     return (
       <section data-tour="settings-telegram" className="border border-sic-border bg-sic-surface/40 px-5 py-6">
         <Eyebrow />
-        <h2 className="mt-2 font-display text-xl tracking-wide text-sic-foreground">SIC Telegram Bot</h2>
+        <h2 className="mt-2 font-display text-xl tracking-wide text-sic-foreground">Specko Telegram Bot</h2>
         <p className="mt-2 text-sm text-sic-muted">
           Not configured on this instance. Set <span className="font-mono text-sic-primary">TELEGRAM_BOT_TOKEN</span> on
           the API, Mini App URL to <span className="font-mono">/telegram/conviction</span>, then reload.
@@ -120,10 +120,10 @@ export function TelegramBotSettings() {
     <section data-tour="settings-telegram" className="border border-sic-border bg-sic-surface/40 px-5 py-6">
       <Eyebrow />
       <h2 className="mt-2 inline-flex items-center gap-1.5 font-display text-xl tracking-wide text-sic-foreground">
-        SIC Telegram Bot
+        Specko Telegram Bot
         <InfoTip
           label="About the Telegram bot"
-          text="Call out SIC Trade buys inside Telegram. The bot posts the card as a photo. Wallet and tx stay private. Link is 1:1 with your SIC account."
+          text="Call out Specko Trade buys inside Telegram. The bot posts the card as a photo. Wallet and tx stay private. Link is 1:1 with your Specko account."
         />
       </h2>
       <p className="mt-2 text-sm text-sic-muted">
@@ -291,7 +291,7 @@ function SettingsForm({
       setChannelRef('');
       await onReload();
       onOk(
-        `Attached ${dest.title || dest.chatId}. Your calls post there under your SIC @handle. Other linked users can add the same channel from their Settings.`,
+        `Attached ${dest.title || dest.chatId}. Your calls post there under your Specko @handle. Other linked users can add the same channel from their Settings.`,
       );
     } catch (err) {
       onErr(err);
@@ -439,8 +439,8 @@ function SettingsForm({
       <div>
         <p className="font-mono text-[10px] tracking-[0.18em] text-sic-muted uppercase">Destinations</p>
         <p className="mt-1 text-xs text-sic-muted">
-          One bot, many callers: add {me.botUsername ? `@${me.botUsername}` : 'the SIC bot'} as admin once. Each linked
-          SIC user attaches the same channel; the bot posts as itself and the card shows that user&apos;s @handle.
+          One bot, many callers: add {me.botUsername ? `@${me.botUsername}` : 'the Specko bot'} as admin once. Each linked
+          Specko user attaches the same channel; the bot posts as itself and the card shows that user&apos;s @handle.
           Commands stay in DM so fills are never leaked.
         </p>
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">

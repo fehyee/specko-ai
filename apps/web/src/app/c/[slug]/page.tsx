@@ -68,7 +68,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
               : card.marketCapUsd.toLocaleString(undefined, { maximumFractionDigits: 0 })
         }`
       : '';
-  const description = `Verified SIC buy of ${card.token.symbol}${size}${priceBit}${mcapBit}. Wallet private.`;
+  const description = `Verified Specko buy of ${card.token.symbol}${size}${priceBit}${mcapBit}. Wallet private.`;
   const imageUrl = `${convictionOgImageUrl(card.slug, origin)}?v=${encodeURIComponent(card.fingerprint)}&p=${card.priceUsd != null ? Math.round(card.priceUsd * 1e8) : 0}`;
   const imageAlt = `$${card.token.symbol} Conviction Call-out`;
   return {
@@ -133,7 +133,7 @@ export default async function ConvictionPublicPage({ params }: PageProps) {
           <ConvictionShareButtons url={convictionPublicUrl(card.slug)} card={card} />
         </div>
         <p className="mt-6 text-xs leading-relaxed text-sic-muted">
-          SIC verified this buy on a trading wallet it custodians. The wallet address and transaction
+          Specko verified this buy on a trading wallet it custodians. The wallet address and transaction
           hash are not published.
         </p>
         <p className="mt-4 font-mono text-[10px] text-sic-muted">

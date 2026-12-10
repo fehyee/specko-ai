@@ -28,7 +28,7 @@ export class ConvictionsController {
   }
 
   @Get('fills')
-  @ApiOperation({ summary: 'Recent SIC Trade buys that can be called out' })
+  @ApiOperation({ summary: 'Recent Specko Trade buys that can be called out' })
   async listFills(@CurrentUser() user: AuthUser) {
     const data = await this.convictions.listCallableFills(user.userId);
     return { success: true, data };

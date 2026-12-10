@@ -535,7 +535,7 @@ export function GraphWorkspace() {
           <p className="font-mono text-[10px] tracking-[0.2em] text-sic-primary uppercase">
             Relationships
           </p>
-          <h1 className="mt-1 font-display text-2xl tracking-wide text-sic-foreground">
+          <h1 className="mt-1 font-display text-2xl tracking-tight text-sic-foreground">
             Graphmap
           </h1>
           <p className="mt-1 text-sm text-sic-muted">
@@ -559,7 +559,7 @@ export function GraphWorkspace() {
             type="button"
             onClick={() => void runRisk()}
             disabled={!!busy || !nodes.length}
-            className="inline-flex h-9 items-center gap-1.5 border border-sic-border px-3 text-sm text-sic-foreground hover:border-sic-border-strong disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-sic-border px-3 text-sm text-sic-foreground hover:border-sic-border-strong disabled:opacity-50"
           >
             <ShieldAlert className="h-3.5 w-3.5" />
             Risk color
@@ -568,7 +568,7 @@ export function GraphWorkspace() {
             type="button"
             onClick={pinSnapshot}
             disabled={!nodes.length}
-            className="inline-flex h-9 items-center gap-1.5 border border-sic-border px-3 text-sm text-sic-muted hover:text-sic-foreground disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-sic-border px-3 text-sm text-sic-muted hover:text-sic-foreground disabled:opacity-50"
           >
             <Download className="h-3.5 w-3.5" />
             Export
@@ -577,7 +577,7 @@ export function GraphWorkspace() {
             type="button"
             onClick={() => void pinToInvestigation()}
             disabled={!!busy || !nodes.length}
-            className="inline-flex h-9 items-center gap-1.5 bg-sic-primary px-3 text-sm font-medium text-sic-background disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-sic-primary px-3 text-sm font-medium text-[#0b0f0e] disabled:opacity-50"
           >
             <Pin className="h-3.5 w-3.5" />
             Pin to case
@@ -588,7 +588,7 @@ export function GraphWorkspace() {
       <form
         data-tour="graph-seed"
         onSubmit={onSeed}
-        className="flex flex-wrap items-end gap-2.5 border border-sic-border bg-sic-surface/30 p-3"
+        className="flex flex-wrap items-end gap-2.5 rounded-2xl border border-sic-border/80 bg-sic-surface/40 p-3"
       >
         <label className="block">
           <span className="mb-1 block font-mono text-[10px] text-sic-muted uppercase">Kind</span>
@@ -598,9 +598,9 @@ export function GraphWorkspace() {
             aria-label="Kind"
             className="min-w-[7.5rem]"
             buttonClassName={cn(
-              'border-sic-primary/40 bg-sic-primary/10 text-sic-primary',
-              'shadow-[0_0_12px_rgba(189,255,0,0.28)] hover:border-sic-primary/55 hover:bg-sic-primary/15',
-              'hover:shadow-[0_0_18px_rgba(189,255,0,0.4)]',
+              'rounded-lg border-sic-primary/40 bg-sic-primary/10 text-sic-primary',
+              'shadow-[0_0_12px_rgba(124,255,178,0.22)] hover:border-sic-primary/55 hover:bg-sic-primary/15',
+              'hover:shadow-[0_0_18px_rgba(124,255,178,0.32)]',
             )}
             options={[
               { value: 'token', label: 'Token' },
@@ -625,7 +625,7 @@ export function GraphWorkspace() {
         </label>
         <label className="min-w-[220px] flex-1 block">
           <span className="mb-1 block font-mono text-[10px] text-sic-muted uppercase">Address</span>
-          <div className="flex h-9 items-center border border-sic-border bg-sic-background focus-within:border-sic-primary/50">
+          <div className="flex h-9 items-center rounded-xl border border-sic-border bg-sic-background focus-within:border-sic-primary/50">
             <input
               value={address}
               onChange={(e) => setAddress(e.target.value)}
@@ -684,7 +684,7 @@ export function GraphWorkspace() {
           <div data-tour="graph-canvas">
             {canvasLoading || busy === 'expand' ? (
               <div
-                className="flex h-[min(70vh,720px)] flex-col items-center justify-center gap-3 border border-sic-border bg-sic-background"
+                className="flex h-[min(70vh,720px)] flex-col items-center justify-center gap-3 rounded-2xl border border-sic-border/80 bg-sic-background"
                 role="status"
                 aria-live="polite"
                 aria-label={SEEKING_NODES_LABEL}
@@ -721,7 +721,7 @@ export function GraphWorkspace() {
             <div className="flex flex-wrap items-end gap-2">
               <label className="min-w-[160px] flex-1 block">
                 <span className="mb-1 block font-mono text-[10px] text-sic-muted uppercase">From</span>
-                <div className="flex h-9 items-center border border-sic-border bg-sic-background focus-within:border-sic-primary/50">
+                <div className="flex h-9 items-center rounded-xl border border-sic-border bg-sic-background focus-within:border-sic-primary/50">
                   <input
                     value={pathFrom}
                     onChange={(e) => setPathFrom(e.target.value)}
@@ -733,7 +733,7 @@ export function GraphWorkspace() {
               </label>
               <label className="min-w-[160px] flex-1 block">
                 <span className="mb-1 block font-mono text-[10px] text-sic-muted uppercase">To</span>
-                <div className="flex h-9 items-center border border-sic-border bg-sic-background focus-within:border-sic-primary/50">
+                <div className="flex h-9 items-center rounded-xl border border-sic-border bg-sic-background focus-within:border-sic-primary/50">
                   <input
                     value={pathTo}
                     onChange={(e) => setPathTo(e.target.value)}

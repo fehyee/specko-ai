@@ -33,7 +33,7 @@ export class TelegramBotService implements OnModuleInit, OnModuleDestroy {
   async onModuleInit() {
     domainEvents.onFilled(this.onFillHandler);
     if (!this.telegram.isConfigured()) {
-      this.logger.log('TELEGRAM_BOT_TOKEN unset — SIC Telegram bot idle.');
+      this.logger.log('TELEGRAM_BOT_TOKEN unset — Specko Telegram bot idle.');
       return;
     }
     const me = await this.telegram.api.getMe();
@@ -115,7 +115,7 @@ export class TelegramBotService implements OnModuleInit, OnModuleDestroy {
       if (!link) {
         await this.telegram.api.sendMessage(
           chatId,
-          'This Telegram is not linked to SIC. Open Settings → SIC Telegram Bot on specko.ai and tap Connect.',
+          'This Telegram is not linked to Specko. Open Settings → Specko Telegram Bot on specko.ai and tap Connect.',
         );
         return;
       }
@@ -159,7 +159,7 @@ export class TelegramBotService implements OnModuleInit, OnModuleDestroy {
     if (!link) {
       await this.telegram.api.sendMessage(
         chatId,
-        'This Telegram is not linked to SIC. Open Settings → SIC Telegram Bot on specko.ai and tap Connect.',
+        'This Telegram is not linked to Specko. Open Settings → Specko Telegram Bot on specko.ai and tap Connect.',
       );
       return;
     }
@@ -169,7 +169,7 @@ export class TelegramBotService implements OnModuleInit, OnModuleDestroy {
       if (!query) {
         await this.telegram.api.sendMessage(
           chatId,
-          'Send /join @channel or forward a post from the channel to this chat. Each linked SIC user can attach the same channel; the card shows their @handle.',
+          'Send /join @channel or forward a post from the channel to this chat. Each linked Specko user can attach the same channel; the card shows their @handle.',
         );
         return;
       }
@@ -177,7 +177,7 @@ export class TelegramBotService implements OnModuleInit, OnModuleDestroy {
         const dest = await this.telegram.claimDestination(link.userId, query);
         await this.telegram.api.sendMessage(
           chatId,
-          `Attached “${dest.title || dest.chatId}”. Your call-outs will post there as the bot, attributed to your SIC @handle.`,
+          `Attached “${dest.title || dest.chatId}”. Your call-outs will post there as the bot, attributed to your Specko @handle.`,
         );
       } catch (err) {
         await this.telegram.api.sendMessage(chatId, publicTelegramError(err));
@@ -215,18 +215,18 @@ export class TelegramBotService implements OnModuleInit, OnModuleDestroy {
     const lines = [
       'Conviction Call-out bot',
       '',
-      'Call out a SIC Trade buy inside Telegram. SIC attests the fill. Wallet and tx stay private.',
+      'Call out a Specko Trade buy inside Telegram. Specko attests the fill. Wallet and tx stay private.',
       '',
       link
         ? 'You are linked. Commands:'
-        : 'Not linked yet. Generate a connect link in SIC Settings, then tap it.',
+        : 'Not linked yet. Generate a connect link in Specko Settings, then tap it.',
       '/call — recent fills, confirm, post the card photo',
       '/status — auto-post, filters, destinations',
       '/settings — Mini App composer',
       '/join @channel — attach a channel or group (or forward a post here)',
       '/revoke — take down the latest public card',
       '',
-      'Add this bot as admin once. Any linked SIC user who is in that chat can /join so their calls post there under their @handle.',
+      'Add this bot as admin once. Any linked Specko user who is in that chat can /join so their calls post there under their @handle.',
     ];
     if (bot) lines.push('', `Bot: @${bot}`);
     await this.telegram.api.sendMessage(chatId, lines.join('\n'), {
@@ -239,7 +239,7 @@ export class TelegramBotService implements OnModuleInit, OnModuleDestroy {
       const dest = await this.telegram.claimForwardedChat(userId, message);
       await this.telegram.api.sendMessage(
         chatId,
-        `Attached “${dest.title || dest.chatId}”. Your call-outs will post there as the bot, attributed to your SIC @handle.`,
+        `Attached “${dest.title || dest.chatId}”. Your call-outs will post there as the bot, attributed to your Specko @handle.`,
       );
     } catch (err) {
       await this.telegram.api.sendMessage(chatId, publicTelegramError(err));
@@ -291,7 +291,7 @@ export class TelegramBotService implements OnModuleInit, OnModuleDestroy {
     if (list.length === 0) {
       await this.telegram.api.sendMessage(
         chatId,
-        'No SIC Trade buys to call out. Fill a buy in SIC Trade first.',
+        'No Specko Trade buys to call out. Fill a buy in Specko Trade first.',
       );
       return;
     }
@@ -327,7 +327,7 @@ export class TelegramBotService implements OnModuleInit, OnModuleDestroy {
     const chatId = query.message ? String(query.message.chat.id) : fromId;
     const link = await this.telegram.findLinkByTelegramUserId(fromId);
     if (!link) {
-      await this.telegram.api.sendMessage(chatId, 'Link this Telegram in SIC Settings first.');
+      await this.telegram.api.sendMessage(chatId, 'Link this Telegram in Specko Settings first.');
       return;
     }
     const [action, id] = data.split(':');
@@ -365,7 +365,7 @@ export class TelegramBotService implements OnModuleInit, OnModuleDestroy {
     const fills = await this.convictions.listCallableFills(userId, 40);
     const fill = fills.find((f) => f.id === orderId);
     if (!fill) {
-      await this.telegram.api.sendMessage(chatId, 'That fill is gone or is not a SIC buy.');
+      await this.telegram.api.sendMessage(chatId, 'That fill is gone or is not a Specko buy.');
       return;
     }
     if (fill.alreadyCalled && fill.convictionSlug) {
@@ -429,7 +429,7 @@ export class TelegramBotService implements OnModuleInit, OnModuleDestroy {
     if (!link) {
       await this.telegram.api.sendMessage(
         adderId,
-        `Added to ${chat.title || chat.username || 'a chat'}, but this Telegram is not linked to SIC. Connect in Settings, then add the bot again.`,
+        `Added to ${chat.title || chat.username || 'a chat'}, but this Telegram is not linked to Specko. Connect in Settings, then add the bot again.`,
       );
       return;
     }

@@ -15,8 +15,9 @@ export default async function HomePage() {
     <main className="sic-atmosphere relative flex min-h-dvh flex-col bg-sic-background">
       <PageWatermark />
       <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-10%,rgba(189,255,0,0.14),transparent_55%)]" />
-        <div className="absolute inset-0 opacity-70 [background-image:linear-gradient(to_right,var(--sic-grid)_1px,transparent_1px),linear-gradient(to_bottom,var(--sic-grid)_1px,transparent_1px)] [background-size:56px_56px]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_85%_55%_at_18%_-8%,rgba(124,255,178,0.16),transparent_58%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_92%_12%,rgba(240,179,90,0.12),transparent_52%)]" />
+        <div className="absolute inset-0 opacity-40 [background-image:radial-gradient(circle_at_1px_1px,rgba(124,255,178,0.07)_1px,transparent_0)] [background-size:32px_32px]" />
       </div>
 
       <div className="relative z-30">

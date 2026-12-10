@@ -257,10 +257,10 @@ export function CrossChainSwapForm({
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-6 text-center">
         <p className="font-display text-xl tracking-wide text-sic-foreground">Cross-chain swap</p>
         <p className="mt-2 max-w-md text-sm text-sic-muted">
-          Enable SIC Trade to swap between your SIC custody wallets.
+          Enable Specko Trade to swap between your Specko custody wallets.
         </p>
         <Button type="button" className="mt-6" disabled={enabling} onClick={onEnable}>
-          {enabling ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Enable SIC Trade'}
+          {enabling ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Enable Specko Trade'}
         </Button>
       </div>
     );
@@ -425,7 +425,7 @@ export function CrossChainSwapForm({
               <p className="mt-2 text-xs text-sic-muted">Route · {quote.tool}</p>
             ) : null}
             <p className="mt-3 text-[11px] text-sic-muted">
-              Confirm within 90 seconds. Funds leave your SIC custody wallet. This cannot be undone.
+              Confirm within 90 seconds. Funds leave your Specko custody wallet. This cannot be undone.
             </p>
           </div>
         ) : null}

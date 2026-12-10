@@ -11,7 +11,7 @@ export const contentType = 'image/png';
 export const revalidate = 0;
 
 export default async function OpenGraphImage() {
-  const logo = await readFile(join(process.cwd(), 'public/brand/logo.png'));
+  const logo = await readFile(join(process.cwd(), 'public/brand/specko-logo.png'));
   const src = `data:image/png;base64,${logo.toString('base64')}`;
 
   return new ImageResponse(
@@ -24,7 +24,7 @@ export default async function OpenGraphImage() {
           justifyContent: 'center',
           width: '100%',
           height: '100%',
-          background: '#050607',
+          background: '#0b0f0e',
           gap: 28,
         }}
       >
@@ -57,14 +57,14 @@ export default async function OpenGraphImage() {
         <div
           style={{
             display: 'flex',
-            color: '#BDFF00',
+            color: '#7CFFB2',
             fontSize: 28,
             letterSpacing: 1,
             textAlign: 'center',
             maxWidth: 900,
           }}
         >
-          Onchain intelligence and automated execution
+          {SITE_SLOGAN}
         </div>
       </div>
     ),

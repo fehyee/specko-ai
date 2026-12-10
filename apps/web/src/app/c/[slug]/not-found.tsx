@@ -22,7 +22,7 @@ export default function ConvictionNotFound() {
           href="/"
           className="mt-8 font-mono text-xs tracking-wider text-sic-primary uppercase underline-offset-4 hover:underline"
         >
-          Back to SIC
+          Back to Specko
         </Link>
       </div>
     </main>

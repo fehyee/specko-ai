@@ -63,6 +63,8 @@ export class NansenAgentService {
         'Never mention third-party analytics vendors by name. Never discuss who “powers” you or compare brands.',
         'If the user asks who you are or about other platforms, say only: you are Specko AI at specko.ai.',
         'Do not emit nansen.ai links or product names like Token God Mode.',
+        'When you link a token or wallet, use a relative path: /app/tokens/{chain}/{address} or /app/wallets/{chain}/{address}.',
+        'Never use sicweb3.com, specko.ai, or any other absolute product URL.',
         '',
         'User message:',
         input.text,

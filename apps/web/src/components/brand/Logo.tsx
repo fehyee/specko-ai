@@ -8,13 +8,13 @@ type LogoProps = {
   className?: string;
   size?: number;
   priority?: boolean;
-  /** `mark` / `badge` both use the interlocking rings mark on black. */
+  /** `mark` / `badge` both use the Specko gecko-eye mark. */
   variant?: LogoVariant;
 };
 
 const LOGO_SRC: Record<LogoVariant, string> = {
-  mark: '/brand/specko-mark.svg',
-  badge: '/brand/specko-mark.svg',
+  mark: '/brand/specko-logo.png',
+  badge: '/brand/specko-logo.png',
 };
 
 /** Brand wordmark — always Specko AI. */
@@ -32,7 +32,7 @@ export function Logo({ className, size = 28, priority, variant = 'mark' }: LogoP
       width={size}
       height={size}
       priority={priority}
-      className={cn('select-none rounded-sm', className)}
+      className={cn('select-none rounded-lg', className)}
     />
   );
 }
@@ -57,8 +57,8 @@ export function BrandMark({
           className={cn(
             'min-w-0 truncate font-display font-semibold text-sic-foreground',
             density === 'dense'
-              ? 'text-[11px] tracking-[0.08em] leading-none'
-              : 'text-base tracking-[0.1em] sm:text-lg sm:tracking-[0.14em]',
+              ? 'text-[15px] tracking-[0.04em] leading-none'
+              : 'text-lg tracking-[0.06em] sm:text-xl sm:tracking-[0.08em]',
           )}
         />
       ) : null}

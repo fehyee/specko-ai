@@ -9,7 +9,7 @@ import { PageLoader } from '@/components/ui/PageLoader';
 function WorkspaceFallback() {
   return (
     <div className="flex h-full items-center justify-center">
-      <PageLoader fullScreen={false} label="Loading SIC Investigate" />
+      <PageLoader fullScreen={false} label="Loading Specko Investigate" />
     </div>
   );
 }

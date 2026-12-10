@@ -13,7 +13,7 @@ export class EntitiesController {
   constructor(private readonly entities: EntitiesService) {}
 
   @Post('tokens/screener')
-  @ApiOperation({ summary: 'Nansen live token screener' })
+  @ApiOperation({ summary: 'Token screener (CoinGecko Pro megafilter for Solana; Nansen otherwise)' })
   async screenTokens(@Body() dto: TokenScreenerDto) {
     const data = await this.entities.screenTokens(dto as unknown as Record<string, unknown>);
     return { success: data.ok, data };

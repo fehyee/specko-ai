@@ -496,7 +496,7 @@ export function SmartMoneyDesk() {
     setRules(loadSmAlertRules());
   }, []);
 
-  const boardKey = `${chains.join(',')}|${orderBy}|${minHolders}|${minChange}|${minValue}`;
+  const boardKey = `${chains.join(',')}|${orderBy}|${minHolders}|${minChange}|${minValue}|14`;
   const boardQuery = useQuery({
     queryKey: queryKeys.smartMoneyBoard(boardKey),
     queryFn: () =>
@@ -506,7 +506,7 @@ export function SmartMoneyDesk() {
         minHolders,
         minChange: minChange || undefined,
         minValue: minValue || undefined,
-        limit: 50,
+        limit: 14,
       }),
     staleTime: queryStaleTime.smartMoneyDesk,
   });
@@ -818,7 +818,7 @@ export function SmartMoneyDesk() {
                   </tr>
                 </thead>
                 <tbody>
-                  {items.map((row) => {
+                  {items.slice(0, 14).map((row) => {
                     const alerts = matchedRules(row);
                     const age = formatTokenAge(row.tokenAgeDays);
                     return (
@@ -948,7 +948,7 @@ export function SmartMoneyDesk() {
                       <Link
                         href={buyHref}
                         className="shrink-0 font-mono text-[10px] uppercase text-sic-success hover:underline"
-                        title={`Buy ${item.symbol || 'token'} with SIC Trade`}
+                        title={`Buy ${item.symbol || 'token'} with Specko Trade`}
                         onClick={(event) => event.stopPropagation()}
                       >
                         Buy

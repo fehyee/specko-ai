@@ -58,7 +58,7 @@ const nextConfig: NextConfig = {
           },
         ],
       },
-      { source: '/brand/sic-favicon-20261007.ico', headers: noStore },
+      { source: '/brand/specko-favicon.ico', headers: noStore },
       { source: '/icons/:path*', headers: noStore },
       { source: '/brand/logo.png', headers: noStore },
     ];

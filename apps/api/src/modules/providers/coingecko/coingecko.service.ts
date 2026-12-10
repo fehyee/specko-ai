@@ -61,8 +61,18 @@ export type CoingeckoMegafilterPool = {
   dex?: string;
   baseTokenAddress?: string;
   baseTokenSymbol?: string;
+  priceUsd?: number;
+  marketCapUsd?: number;
+  fdvUsd?: number;
   volumeUsd24h?: number;
   reserveUsd?: number;
+  priceChangePct5m?: number;
+  priceChangePct1h?: number;
+  priceChangePct6h?: number;
+  priceChangePct24h?: number;
+  buys1h?: number;
+  sells1h?: number;
+  traders1h?: number;
   poolCreatedAt?: string;
   attribution: 'CoinGecko';
 };
@@ -434,10 +444,11 @@ export class CoingeckoService {
   }
 
   /**
-   * Solana pool megafilter — Long Tail screener (liquidity / volume / age).
-   * Requires Pro Analyst access for best results.
+   * Onchain pool megafilter (Pro). Default network solana; sort by volume / price change / age.
    */
   async getSolanaMegafilter(input?: {
+    network?: string;
+    sort?: string;
     minReserveUsd?: number;
     minVolumeUsd24h?: number;
     limit?: number;
@@ -446,12 +457,34 @@ export class CoingeckoService {
     raw: unknown;
     normalized: CoingeckoMegafilterPool[];
   }> {
-    const limit = Math.max(1, Math.min(input?.limit ?? 15, 40));
+    return this.getOnchainMegafilter({
+      network: input?.network ?? 'solana',
+      sort: input?.sort,
+      minReserveUsd: input?.minReserveUsd,
+      minVolumeUsd24h: input?.minVolumeUsd24h,
+      limit: input?.limit,
+    });
+  }
+
+  async getOnchainMegafilter(input?: {
+    network?: string;
+    sort?: string;
+    minReserveUsd?: number;
+    minVolumeUsd24h?: number;
+    limit?: number;
+  }): Promise<{
+    provider: 'coingecko';
+    raw: unknown;
+    normalized: CoingeckoMegafilterPool[];
+  }> {
+    const network = ONCHAIN_NETWORK[input?.network?.trim().toLowerCase() ?? 'solana'] ?? 'solana';
+    const limit = Math.max(1, Math.min(input?.limit ?? 30, 50));
     const minReserve = input?.minReserveUsd ?? 5_000;
     const minVolume = input?.minVolumeUsd24h ?? 1_000;
+    const sort = input?.sort?.trim() || 'h24_volume_usd_desc';
     const qs = new URLSearchParams({
-      networks: 'solana',
-      sort: 'h24_volume_usd_desc',
+      networks: network,
+      sort,
       page: '1',
       include: 'base_token,dex',
       reserve_in_usd_min: String(minReserve),
@@ -467,9 +500,21 @@ export class CoingeckoService {
           attributes?: {
             name?: string;
             address?: string;
-            volume_usd?: { h24?: string };
+            base_token_price_usd?: string;
+            market_cap_usd?: string | null;
+            fdv_usd?: string;
+            volume_usd?: { h24?: string; h1?: string };
             reserve_in_usd?: string;
             pool_created_at?: string;
+            price_change_percentage?: {
+              m5?: string;
+              h1?: string;
+              h6?: string;
+              h24?: string;
+            };
+            transactions?: {
+              h1?: { buys?: number; sells?: number; unique_traders?: number };
+            };
           };
           relationships?: {
             dex?: { data?: { id?: string } };
@@ -479,7 +524,7 @@ export class CoingeckoService {
         included?: Array<{
           id?: string;
           type?: string;
-          attributes?: { symbol?: string; address?: string };
+          attributes?: { symbol?: string; name?: string; address?: string; image_url?: string };
         }>;
       };
       if (!response.ok) {
@@ -493,15 +538,28 @@ export class CoingeckoService {
         const baseId = pool.relationships?.base_token?.data?.id;
         const base = baseId ? included.get(baseId) : undefined;
         const dexId = pool.relationships?.dex?.data?.id;
+        const attrs = pool.attributes;
+        const pct = attrs?.price_change_percentage;
+        const tx1h = attrs?.transactions?.h1;
         return {
-          name: pool.attributes?.name,
-          address: pool.attributes?.address,
+          name: attrs?.name ?? base?.attributes?.name,
+          address: attrs?.address,
           dex: dexId,
           baseTokenAddress: base?.attributes?.address,
           baseTokenSymbol: base?.attributes?.symbol,
-          volumeUsd24h: Number(pool.attributes?.volume_usd?.h24) || undefined,
-          reserveUsd: Number(pool.attributes?.reserve_in_usd) || undefined,
-          poolCreatedAt: pool.attributes?.pool_created_at,
+          priceUsd: numOrUndef(attrs?.base_token_price_usd),
+          marketCapUsd: numOrUndef(attrs?.market_cap_usd),
+          fdvUsd: numOrUndef(attrs?.fdv_usd),
+          volumeUsd24h: numOrUndef(attrs?.volume_usd?.h24),
+          reserveUsd: numOrUndef(attrs?.reserve_in_usd),
+          priceChangePct5m: numOrUndef(pct?.m5),
+          priceChangePct1h: numOrUndef(pct?.h1),
+          priceChangePct6h: numOrUndef(pct?.h6),
+          priceChangePct24h: numOrUndef(pct?.h24),
+          buys1h: tx1h?.buys,
+          sells1h: tx1h?.sells,
+          traders1h: tx1h?.unique_traders,
+          poolCreatedAt: attrs?.pool_created_at,
           attribution: 'CoinGecko' as const,
         };
       });
@@ -559,6 +617,59 @@ export class CoingeckoService {
         `CoinGecko Solana price error: ${error instanceof Error ? error.message : 'unknown'}`,
       );
       return { provider: 'coingecko', raw: null, normalized: null };
+    }
+  }
+
+  /**
+   * Primary chart path: CoinGecko Pro onchain token OHLCV (GeckoTerminal-backed networks).
+   * Works for long-tail mints that are not listed as CoinGecko coins.
+   */
+  async getOnchainTokenOhlcv(input: {
+    chain: string;
+    address: string;
+    timeframe: string;
+    to?: string;
+  }): Promise<ChartCandle[]> {
+    if (!this.isConfigured()) return [];
+    const network = ONCHAIN_NETWORK[input.chain.trim().toLowerCase()];
+    const address = contractAddress(input.chain, input.address);
+    if (!network || !address) return [];
+
+    const frame = onchainOhlcvFrame(input.timeframe);
+    const params = new URLSearchParams({
+      aggregate: String(frame.aggregate),
+      limit: String(frame.limit),
+      currency: 'usd',
+    });
+    const before = beforeTimestamp(input.to);
+    if (before) params.set('before_timestamp', String(before));
+
+    try {
+      const response = await fetch(
+        `${this.baseUrl}/onchain/networks/${encodeURIComponent(network)}/tokens/${encodeURIComponent(address)}/ohlcv/${frame.timeframe}?${params}`,
+        { headers: this.headers(), signal: AbortSignal.timeout(15_000) },
+      );
+      const raw = (await response.json()) as {
+        data?: { attributes?: { ohlcv_list?: unknown[] } };
+      };
+      if (!response.ok) {
+        this.logger.warn(`CoinGecko onchain OHLCV unavailable (${response.status})`);
+        return [];
+      }
+      const list = raw.data?.attributes?.ohlcv_list ?? [];
+      const candles = list
+        .map((row) => {
+          if (!Array.isArray(row) || row.length < 5) return null;
+          const [time, open, high, low, close, volume] = row.map((value) => Number(value));
+          return chartCandle(time, open, high, low, close, volume);
+        })
+        .filter((row): row is ChartCandle => row != null);
+      return sortCandles(candles);
+    } catch (error) {
+      this.logger.warn(
+        `CoinGecko onchain OHLCV error: ${error instanceof Error ? error.message : 'unknown'}`,
+      );
+      return [];
     }
   }
 
@@ -626,12 +737,75 @@ const COINGECKO_PLATFORM: Record<string, string> = {
   cronos: 'cronos',
 };
 
+/** CoinGecko onchain network ids (Pro `/onchain/networks/...`). */
+const ONCHAIN_NETWORK: Record<string, string> = {
+  ethereum: 'eth',
+  eth: 'eth',
+  solana: 'solana',
+  sol: 'solana',
+  base: 'base',
+  bsc: 'bsc',
+  binance: 'bsc',
+  bnb: 'bsc',
+  arbitrum: 'arbitrum',
+  polygon: 'polygon_pos',
+  matic: 'polygon_pos',
+  avalanche: 'avax',
+  avax: 'avax',
+  optimism: 'optimism',
+  fantom: 'ftm',
+  blast: 'blast',
+  linea: 'linea',
+  scroll: 'scroll',
+  tron: 'tron',
+  sui: 'sui',
+};
+
 function contractAddress(chain: string, address: string): string {
   const trimmed = address.trim();
   if (!trimmed) return '';
   const key = chain.trim().toLowerCase();
-  if (key === 'solana' || key === 'sol') return trimmed;
+  if (key === 'solana' || key === 'sol' || key === 'tron' || key === 'sui') return trimmed;
   return trimmed.toLowerCase();
+}
+
+function numOrUndef(value: unknown): number | undefined {
+  if (value == null || value === '') return undefined;
+  const n = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(n) ? n : undefined;
+}
+
+function onchainOhlcvFrame(timeframe: string): {
+  timeframe: 'minute' | 'hour' | 'day';
+  aggregate: number;
+  limit: number;
+} {
+  switch (timeframe) {
+    case '1m':
+      return { timeframe: 'minute', aggregate: 1, limit: 1000 };
+    case '5m':
+      return { timeframe: 'minute', aggregate: 5, limit: 1000 };
+    case '15m':
+    case '30m':
+      return { timeframe: 'minute', aggregate: 15, limit: 300 };
+    case '4h':
+      return { timeframe: 'hour', aggregate: 4, limit: 250 };
+    case '1d':
+    case '1w':
+    case '1M':
+      return { timeframe: 'day', aggregate: 1, limit: 200 };
+    default:
+      return { timeframe: 'hour', aggregate: 1, limit: 250 };
+  }
+}
+
+function beforeTimestamp(to?: string): number | null {
+  if (!to || !/^\d{4}-\d{2}-\d{2}$/.test(to)) return null;
+  const end = Date.parse(`${to}T23:59:59Z`);
+  if (!Number.isFinite(end)) return null;
+  const today = new Date().toISOString().slice(0, 10);
+  if (to >= today) return null;
+  return Math.floor(end / 1000) + 1;
 }
 
 function coingeckoOhlcDays(timeframe: string): 1 | 7 | 14 | 30 | 90 | 180 | 365 {

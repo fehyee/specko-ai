@@ -50,7 +50,7 @@ export class TelegramController {
   }
 
   @Post('miniapp/session')
-  @ApiOperation({ summary: 'Exchange Telegram Mini App initData for a SIC session' })
+  @ApiOperation({ summary: 'Exchange Telegram Mini App initData for a Specko session' })
   async miniAppSession(@Body() dto: TelegramMiniAppSessionDto) {
     const data = await this.telegram.openMiniAppSession(dto.initData);
     return { success: true, data };
@@ -77,7 +77,7 @@ export class TelegramController {
   @Delete('link')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Disconnect Telegram from this SIC account' })
+  @ApiOperation({ summary: 'Disconnect Telegram from this Specko account' })
   async unlink(@CurrentUser() user: AuthUser) {
     await this.telegram.unlink(user.userId);
     return { success: true, data: { linked: false } };
@@ -86,7 +86,7 @@ export class TelegramController {
   @Patch('settings')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Update SIC Telegram bot settings' })
+  @ApiOperation({ summary: 'Update Specko Telegram bot settings' })
   async patchSettings(@CurrentUser() user: AuthUser, @Body() dto: PatchTelegramSettingsDto) {
     const data = await this.telegram.patchSettings(user.userId, dto);
     return { success: true, data };
@@ -95,7 +95,7 @@ export class TelegramController {
   @Get('fills')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Callable SIC Trade fills for the bot / Mini App' })
+  @ApiOperation({ summary: 'Callable Specko Trade fills for the bot / Mini App' })
   async fills(@CurrentUser() user: AuthUser) {
     const data = await this.convictions.listCallableFills(user.userId);
     return { success: true, data };

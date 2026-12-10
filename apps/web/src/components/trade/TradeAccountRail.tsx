@@ -259,7 +259,7 @@ function WithdrawSheet({
             </a>
           ) : (
             <p className="text-center text-[11px] text-sic-muted">
-              Confirm in chat — funds leave your SIC trading wallet on-chain.
+              Confirm in chat — funds leave your Specko trading wallet on-chain.
             </p>
           )}
         </div>
@@ -567,10 +567,10 @@ export function TradeAccountRail({
           <p className="text-sm leading-relaxed text-sic-muted">
             {account.status === 'SUSPENDED'
               ? 'Your trading wallet needs to be re-enabled. Tap Enable, then deposit before your first swap.'
-              : 'Enable trading to provision your SIC trading wallet. Deposit before your first swap.'}
+              : 'Enable trading to provision your Specko trading wallet. Deposit before your first swap.'}
           </p>
           <Button type="button" className="mt-3 w-full" disabled={enabling} onClick={onEnable}>
-            {enabling ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Enable SIC Trade'}
+            {enabling ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Enable Specko Trade'}
           </Button>
         </div>
       ) : null}

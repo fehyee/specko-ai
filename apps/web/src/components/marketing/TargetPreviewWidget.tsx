@@ -564,7 +564,7 @@ export function TargetPreviewWidget({
         : '';
     try {
       if (typeof navigator.share === 'function') {
-        await navigator.share({ title: `SIC · ${preview.title}`, text, url });
+        await navigator.share({ title: `Specko · ${preview.title}`, text, url });
         setShareNote('Shared');
         window.setTimeout(() => setShareNote(null), 1400);
         return;

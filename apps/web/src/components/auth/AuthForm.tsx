@@ -14,7 +14,6 @@ import { PageWatermark } from '@/components/brand/PageWatermark';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 import { useToast } from '@/components/ui/toast';
 import { googleClientId, resendEmailOtp, verifyEmailOtp, fetchAccessStatus, getInviteCode } from '@/lib/auth';
-import { LEARN_ORIGIN } from '@/lib/learn';
 import { WaitlistForm } from '@/components/marketing/WaitlistForm';
 import { PageLoader } from '@/components/ui/PageLoader';
 
@@ -216,7 +215,7 @@ export function AuthForm({ mode }: Props) {
           </h1>
           <p className="mt-2 max-w-sm text-sm text-sic-muted">
             {mode === 'login'
-              ? 'Continue investigating with your SIC account.'
+              ? 'Continue investigating with your Specko account.'
               : showOtp
                 ? `Enter the 6-digit code sent to ${email}.`
                 : 'Start free — evidence first, explanations after.'}
@@ -498,25 +497,7 @@ function SignupTermsConsent({
     <div className="border border-sic-border bg-sic-surface/50 px-3 py-3">
       <p className="text-xs leading-relaxed text-sic-muted">
         By clicking <span className="font-medium text-sic-foreground">Accept</span>, you agree that
-        you have read our{' '}
-        <a
-          href={`${LEARN_ORIGIN}/terms`}
-          target="_blank"
-          rel="noreferrer"
-          className="text-sic-foreground underline decoration-sic-border underline-offset-4 hover:text-sic-primary"
-        >
-          Terms of Service
-        </a>{' '}
-        and{' '}
-        <a
-          href={`${LEARN_ORIGIN}/privacy`}
-          target="_blank"
-          rel="noreferrer"
-          className="text-sic-foreground underline decoration-sic-border underline-offset-4 hover:text-sic-primary"
-        >
-          Privacy Policy
-        </a>
-        .
+        you have read our Terms of Service and Privacy Policy.
       </p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <Button
@@ -552,21 +533,11 @@ function SignupTermsConsent({
 function AuthLegalLinks() {
   return (
     <p className="mt-4 text-center text-xs text-sic-muted">
-      <a
-        href={`${LEARN_ORIGIN}/terms`}
-        className="underline-offset-4 hover:text-sic-primary hover:underline"
-      >
-        Terms of Service
-      </a>
+      Terms of Service
       <span className="mx-2 text-sic-border" aria-hidden>
         ·
       </span>
-      <a
-        href={`${LEARN_ORIGIN}/privacy`}
-        className="underline-offset-4 hover:text-sic-primary hover:underline"
-      >
-        Privacy Policy
-      </a>
+      Privacy Policy
     </p>
   );
 }

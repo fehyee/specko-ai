@@ -755,9 +755,9 @@ export function TradeMessageList({
       <div className="relative flex min-h-[min(22rem,50vh)] flex-col items-center justify-center px-4 py-8 text-center">
         <ChatSpaceWatermark emphasis="strong" />
         <div className="relative z-[1]">
-          <p className="font-display text-lg tracking-wide text-sic-foreground">SIC Trade</p>
+          <p className="font-display text-lg tracking-wide text-sic-foreground">Specko Trade</p>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-sic-muted">
-            Say what you want to trade. SIC quotes it, shows every fee, you confirm once, it executes.
+            Say what you want to trade. Specko quotes it, shows every fee, you confirm once, it executes.
           </p>
         </div>
       </div>
@@ -808,7 +808,7 @@ export function TradeMessageList({
               <>
                 {!hideMarkdown ? (
                   <CollapsibleSection
-                    label="SIC Trade"
+                    label="Specko Trade"
                     summary={previewLine(message.content)}
                     defaultOpen={isCurrent}
                   >

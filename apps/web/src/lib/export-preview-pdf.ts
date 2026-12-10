@@ -35,7 +35,7 @@ export function exportPreviewPdf(preview: TargetPreview): boolean {
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>SIC · ${esc(preview.title)}</title>
+  <title>Specko · ${esc(preview.title)}</title>
   <style>
     :root { color-scheme: dark; }
     body { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background:#070b12; color:#e8eef7; margin:0; padding:32px; }

@@ -43,7 +43,7 @@ export function SharedReplyPanel({ initial }: Props) {
       </div>
 
       <div className="relative">
-        <p className="font-mono text-[9px] tracking-[0.14em] text-sic-muted uppercase">SIC</p>
+        <p className="font-mono text-[9px] tracking-[0.14em] text-sic-muted uppercase">Specko</p>
         <div className={reply.locked ? 'relative max-h-64 overflow-hidden' : undefined}>
           <ChatMarkdown content={reply.content} className="mt-2" />
           {reply.locked ? (

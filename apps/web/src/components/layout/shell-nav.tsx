@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, ChevronRight, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
@@ -206,20 +206,24 @@ function tourAnchorForHref(href: string): string | undefined {
       return 'nav-ask';
     case '/app/graph':
       return 'nav-graph';
-    case '/app/social':
-      return 'nav-social';
     case '/app/investigations':
       return 'nav-investigate';
     case '/app/portfolio':
       return 'nav-portfolio';
+    case '/app/portfolio?mode=swap':
+      return 'nav-portfolio-swap';
+    case '/app/portfolio?mode=auto':
+      return 'nav-portfolio-auto';
+    case '/app/social?mode=screener':
+      return 'nav-screener';
+    case '/app/social?mode=wallets':
+      return 'nav-wallets';
     case '/app/alerts':
       return 'nav-alerts';
     case '/app/watchlists':
       return 'nav-watchlists';
     case '/app/settings#report-problem':
       return 'nav-report';
-    case '/learn':
-      return 'nav-learn';
     case '/app/settings':
       return 'nav-settings';
     default:
@@ -230,15 +234,17 @@ function tourAnchorForHref(href: string): string | undefined {
 function AppNavLink({
   item,
   pathname,
+  search,
   collapsed,
   nested,
 }: {
   item: AppNavItem;
   pathname: string;
+  search: string;
   collapsed: boolean;
   nested?: boolean;
 }) {
-  const active = isNavActive(pathname, item.href);
+  const active = isNavActive(pathname, item.href, search);
   const Icon = item.icon;
   const name = navItemName(item);
   const tourAnchor = tourAnchorForHref(item.href);
@@ -250,16 +256,16 @@ function AppNavLink({
       data-tour={tourAnchor}
       className={cn(
         'group relative flex items-center rounded-md text-sm transition-colors',
-        collapsed ? 'justify-center px-2 py-2.5' : nested ? 'gap-2.5 py-1.5 pr-2.5 pl-8' : 'gap-2.5 px-2.5 py-2',
+        collapsed ? 'justify-center px-2 py-2.5' : nested ? 'gap-2.5 py-2.5 pr-2.5 pl-8' : 'gap-2.5 px-2.5 py-3',
         active
-          ? 'bg-sic-primary-muted text-sic-foreground'
+          ? 'bg-sic-primary-muted text-sic-foreground shadow-[inset_0_0_0_1px_rgba(124,255,178,0.22)]'
           : 'text-sic-muted hover:bg-sic-surface-elevated hover:text-sic-foreground',
       )}
     >
       {active ? (
         <span
           aria-hidden
-          className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-sic-primary shadow-[0_0_10px_rgba(189,255,0,0.55)]"
+          className="absolute inset-y-2 left-1 w-1 rounded-full bg-sic-primary"
         />
       ) : null}
       <Icon
@@ -289,12 +295,14 @@ function AppNavLink({
 function NavSectionGroup({
   section,
   pathname,
+  search,
   collapsed,
   open,
   onToggle,
 }: {
   section: AppNavSection;
   pathname: string;
+  search: string;
   collapsed: boolean;
   open: boolean;
   onToggle: () => void;
@@ -302,7 +310,7 @@ function NavSectionGroup({
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const [mounted, setMounted] = useState(false);
   const [flyoutPos, setFlyoutPos] = useState({ top: 0, left: 0 });
-  const sectionActive = section.items.some((item) => isNavActive(pathname, item.href));
+  const sectionActive = section.items.some((item) => isNavActive(pathname, item.href, search));
   const Icon = section.icon;
   const showParentActive = sectionActive && (!open || collapsed);
 
@@ -336,7 +344,7 @@ function NavSectionGroup({
   }
 
   return (
-    <div className="flex flex-col gap-0.5">
+    <div className="flex flex-col gap-1">
       <button
         ref={triggerRef}
         type="button"
@@ -349,16 +357,16 @@ function NavSectionGroup({
         }}
         className={cn(
           'group relative flex items-center rounded-md text-sm transition-colors',
-          collapsed ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-2.5 py-2',
+          collapsed ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-2.5 py-3',
           showParentActive
-            ? 'bg-sic-primary-muted text-sic-foreground'
+            ? 'bg-sic-primary-muted text-sic-foreground shadow-[inset_0_0_0_1px_rgba(124,255,178,0.22)]'
             : 'text-sic-muted hover:bg-sic-surface-elevated hover:text-sic-foreground',
         )}
       >
         {showParentActive ? (
           <span
             aria-hidden
-            className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-sic-primary shadow-[0_0_10px_rgba(189,255,0,0.55)]"
+            className="absolute inset-y-2 left-1 w-1 rounded-full bg-sic-primary"
           />
         ) : null}
         <Icon
@@ -381,21 +389,28 @@ function NavSectionGroup({
       </button>
       {!collapsed && open
         ? section.items.map((item) => (
-            <AppNavLink key={item.href} item={item} pathname={pathname} collapsed={false} nested />
+            <AppNavLink
+              key={item.href}
+              item={item}
+              pathname={pathname}
+              search={search}
+              collapsed={false}
+              nested
+            />
           ))
         : null}
       {collapsed && open && mounted
         ? createPortal(
             <div
               data-nav-section-flyout
-              className="fixed z-[240] min-w-[180px] border border-sic-border bg-sic-surface py-1 shadow-[0_16px_48px_rgba(0,0,0,0.55)]"
+              className="fixed z-[240] min-w-[180px] rounded-lg border border-sic-border bg-sic-surface py-1 shadow-[0_16px_48px_rgba(11,15,14,0.65)]"
               style={{ top: flyoutPos.top, left: flyoutPos.left }}
             >
               <p className="px-3 pt-1 pb-1 font-mono text-[10px] tracking-[0.16em] text-sic-muted uppercase">
                 {section.label}
               </p>
               {section.items.map((item) => {
-                const active = isNavActive(pathname, item.href);
+                const active = isNavActive(pathname, item.href, search);
                 const ItemIcon = item.icon;
                 return (
                   <Link
@@ -431,6 +446,8 @@ function NavSectionGroup({
 
 export function Sidebar() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const search = searchParams.toString();
   const { openUpgrade } = useUpgradePro();
   const { collapsed, toggle } = useSidebar();
   const { data: unread = 0 } = useUnreadAlertCount();
@@ -438,26 +455,49 @@ export function Sidebar() {
   const nav = withAlertBadge(filterNavBlocks(APP_NAV_BLOCKS, featureKeys), unread).filter(
     (block) => block.kind !== 'item' || block.item.sidebar !== false,
   );
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openIds, setOpenIds] = useState<Set<string>>(() => new Set(['portfolio']));
 
   useEffect(() => {
-    setOpenId(null);
-  }, [pathname, collapsed]);
+    if (collapsed) {
+      setOpenIds(new Set());
+      return;
+    }
+    const blocks = filterNavBlocks(APP_NAV_BLOCKS, featureKeys);
+    const activeIds = blocks
+      .filter(
+        (block): block is Extract<AppNavBlock, { kind: 'section' }> =>
+          block.kind === 'section' &&
+          block.section.items.some((item) => isNavActive(pathname, item.href, search)),
+      )
+      .map((block) => block.section.id);
+    if (!activeIds.length) return;
+    // Keep already-open sections; also open any section that matches the current route.
+    setOpenIds((current) => {
+      const next = new Set(current);
+      for (const id of activeIds) next.add(id);
+      return next;
+    });
+  }, [pathname, search, collapsed, featureKeys]);
 
   const toggleSection = useCallback((id: string) => {
-    setOpenId((current) => (current === id ? null : id));
+    setOpenIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   }, []);
 
   return (
     <aside
       className={cn(
-        'sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-sic-border bg-sic-surface/90 pt-[env(safe-area-inset-top)] transition-[width] duration-200 lg:flex',
+        'sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-sic-border/80 bg-sic-surface/95 pt-[env(safe-area-inset-top)] backdrop-blur-md transition-[width] duration-200 lg:flex',
         collapsed ? 'w-[4.25rem]' : 'w-64',
       )}
     >
       <div
         className={cn(
-          'flex h-14 items-center border-b border-sic-border',
+          'flex h-16 items-center border-b border-sic-border/70',
           collapsed ? 'justify-center px-2' : 'justify-between gap-2 px-3',
         )}
       >
@@ -466,7 +506,7 @@ export function Sidebar() {
           className="min-w-0 outline-none focus-visible:ring-2 focus-visible:ring-sic-primary/50"
           title="Specko AI"
         >
-          {collapsed ? <Logo size={22} variant="badge" /> : <BrandMark size={20} />}
+          {collapsed ? <Logo size={40} variant="badge" /> : <BrandMark size={38} />}
         </Link>
         {!collapsed ? (
           <button
@@ -503,11 +543,17 @@ export function Sidebar() {
         </div>
       ) : null}
 
-      <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-2 py-3" aria-label="App">
+      <nav className="flex flex-1 flex-col gap-1.5 overflow-y-auto px-2 py-4" aria-label="App">
         {nav.map((block) => {
           if (block.kind === 'item') {
             return (
-              <AppNavLink key={block.item.href} item={block.item} pathname={pathname} collapsed={collapsed} />
+              <AppNavLink
+                key={block.item.href}
+                item={block.item}
+                pathname={pathname}
+                search={search}
+                collapsed={collapsed}
+              />
             );
           }
           return (
@@ -515,8 +561,9 @@ export function Sidebar() {
               key={block.section.id}
               section={block.section}
               pathname={pathname}
+              search={search}
               collapsed={collapsed}
-              open={openId === block.section.id}
+              open={openIds.has(block.section.id)}
               onToggle={() => toggleSection(block.section.id)}
             />
           );
@@ -593,15 +640,17 @@ function chunkMoreNav(blocks: AppNavBlock[]): MoreChunk[] {
 function SectionDisclosure({
   section,
   pathname,
+  search,
   open,
   onToggle,
 }: {
   section: AppNavSection;
   pathname: string;
+  search: string;
   open: boolean;
   onToggle: () => void;
 }) {
-  const active = section.items.some((item) => isNavActive(pathname, item.href));
+  const active = section.items.some((item) => isNavActive(pathname, item.href, search));
   const Icon = section.icon;
   return (
     <div className="bg-sic-surface">
@@ -630,6 +679,7 @@ function SectionDisclosure({
               key={item.href}
               item={item}
               pathname={pathname}
+              search={search}
               wide={index === section.items.length - 1 && section.items.length % 2 === 1}
             />
           ))}
@@ -642,13 +692,15 @@ function SectionDisclosure({
 function MoreNavLink({
   item,
   pathname,
+  search,
   wide,
 }: {
   item: AppNavItem;
   pathname: string;
+  search: string;
   wide?: boolean;
 }) {
-  const active = isNavActive(pathname, item.href);
+  const active = isNavActive(pathname, item.href, search);
   const Icon = item.icon;
   return (
     <Link
@@ -678,15 +730,17 @@ function MoreNavLink({
 
 export function MobileNav() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const search = searchParams.toString();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [openSectionId, setOpenSectionId] = useState<string | null>(null);
+  const [openSectionIds, setOpenSectionIds] = useState<Set<string>>(() => new Set());
   const { data: unread = 0 } = useUnreadAlertCount();
   const { data: featureKeys } = useFeatureFlags();
 
   // Close drawer on route change
   useEffect(() => {
     setDrawerOpen(false);
-  }, [pathname]);
+  }, [pathname, search]);
 
   // Lock body scroll when drawer open
   useEffect(() => {
@@ -720,9 +774,10 @@ export function MobileNav() {
         <ul className="mx-auto flex max-w-lg items-stretch justify-around gap-0 px-0.5 pb-[env(safe-area-inset-bottom)]">
           {nav.map((item) => {
             const active =
-              isNavActive(pathname, item.href) ||
+              isNavActive(pathname, item.href, search) ||
               (item.href === '/app/ask' &&
-                (pathname === '/app/investigations' || pathname.startsWith('/app/investigations/')));
+                (pathname === '/app/investigations' || pathname.startsWith('/app/investigations/'))) ||
+              (item.href === '/app/portfolio' && pathname.startsWith('/app/portfolio'));
             const Icon = item.icon;
             const tabLabel = item.mobileLabel ?? item.label;
             return (
@@ -813,9 +868,15 @@ export function MobileNav() {
                 key={chunk.section.id}
                 section={chunk.section}
                 pathname={pathname}
-                open={openSectionId === chunk.section.id}
+                search={search}
+                open={openSectionIds.has(chunk.section.id)}
                 onToggle={() =>
-                  setOpenSectionId((current) => (current === chunk.section.id ? null : chunk.section.id))
+                  setOpenSectionIds((current) => {
+                    const next = new Set(current);
+                    if (next.has(chunk.section.id)) next.delete(chunk.section.id);
+                    else next.add(chunk.section.id);
+                    return next;
+                  })
                 }
               />
             ) : (
@@ -825,6 +886,7 @@ export function MobileNav() {
                     key={item.href}
                     item={item}
                     pathname={pathname}
+                    search={search}
                     wide={index === chunk.items.length - 1 && chunk.items.length % 2 === 1}
                   />
                 ))}
